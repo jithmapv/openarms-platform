@@ -100,6 +100,7 @@ class GenerateGoogleMeetLink implements ShouldQueue
             ]);
 
             // Insert event with conference creation
+            // CRITICAL: Must set conferenceDataVersion=1 or Google ignores conference request
             $calendarId = config('services.google.calendar_id', 'primary');
             $createdEvent = $service->events->insert(
                 $calendarId,
@@ -107,23 +108,58 @@ class GenerateGoogleMeetLink implements ShouldQueue
                 ['conferenceDataVersion' => 1, 'sendUpdates' => 'all']
             );
 
-            // Extract Google Meet link
-            $meetLink = $createdEvent->getConferenceData()?->getEntryPoints()[0]?->getUri();
+            // Store event ID immediately
+            $eventId = $createdEvent->getId();
+            $this->booking->update([
+                'google_calendar_event_id' => $eventId,
+            ]);
 
+            // Extract Google Meet link from conferenceData.entryPoints
+            $meetLink = $this->extractMeetLink($createdEvent);
+
+            // Conference data generation is asynchronous - may not be ready immediately
             if (!$meetLink) {
-                throw new \Exception('Failed to generate Google Meet link');
+                Log::info('Meet link not ready, will retry fetching event', [
+                    'booking_id' => $this->booking->id,
+                    'event_id' => $eventId,
+                    'conference_status' => $createdEvent->getConferenceData()?->getConferenceId() ?? 'pending',
+                ]);
+
+                // Retry fetching the event to get conference data
+                $retries = 0;
+                $maxRetries = 5;
+
+                while (!$meetLink && $retries < $maxRetries) {
+                    sleep(2 + $retries); // Exponential backoff: 2s, 3s, 4s, 5s, 6s
+
+                    $fetchedEvent = $service->events->get($calendarId, $eventId);
+                    $meetLink = $this->extractMeetLink($fetchedEvent);
+
+                    $retries++;
+
+                    if ($meetLink) {
+                        Log::info('Meet link retrieved on retry', [
+                            'booking_id' => $this->booking->id,
+                            'retry_attempt' => $retries,
+                        ]);
+                        break;
+                    }
+                }
+
+                if (!$meetLink) {
+                    throw new \Exception('Conference data still pending after retries. Will retry job later.');
+                }
             }
 
-            // Update booking with Google Meet details
+            // Update booking with Google Meet link
             $this->booking->update([
-                'google_calendar_event_id' => $createdEvent->getId(),
                 'google_meet_link' => $meetLink,
                 'meet_link_generated_at' => now(),
             ]);
 
             Log::info('Google Meet link generated successfully', [
                 'booking_id' => $this->booking->id,
-                'event_id' => $createdEvent->getId(),
+                'event_id' => $eventId,
                 'meet_link' => $meetLink,
             ]);
 
@@ -139,5 +175,51 @@ class GenerateGoogleMeetLink implements ShouldQueue
             // Rethrow to trigger retry
             throw $e;
         }
+    }
+
+    /**
+     * Extract Google Meet link from conferenceData.entryPoints
+     *
+     * @param Event $event
+     * @return string|null
+     */
+    private function extractMeetLink(Event $event): ?string
+    {
+        $conferenceData = $event->getConferenceData();
+
+        if (!$conferenceData) {
+            return null;
+        }
+
+        // Check if conference is ready (status.statusCode == "success")
+        $conferenceStatus = $conferenceData->getConferenceId();
+        if (!$conferenceStatus) {
+            Log::debug('Conference data exists but no conferenceId yet', [
+                'booking_id' => $this->booking->id,
+            ]);
+            return null;
+        }
+
+        // Find the video entry point (Google Meet link)
+        $entryPoints = $conferenceData->getEntryPoints();
+        if (!$entryPoints || empty($entryPoints)) {
+            return null;
+        }
+
+        foreach ($entryPoints as $entryPoint) {
+            // Look for entryPointType == "video"
+            if ($entryPoint->getEntryPointType() === 'video') {
+                $uri = $entryPoint->getUri();
+                if ($uri) {
+                    Log::debug('Found Google Meet link in entryPoints', [
+                        'booking_id' => $this->booking->id,
+                        'uri' => $uri,
+                    ]);
+                    return $uri;
+                }
+            }
+        }
+
+        return null;
     }
 }

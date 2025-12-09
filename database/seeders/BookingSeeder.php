@@ -74,6 +74,18 @@ class BookingSeeder extends Seeder
             ],
         ];
 
+        // Add booking for Jithma Hasara Pilana Vithanage
+        $jithma = User::where('name', 'Jithma Hasara Pilana Vithanage')->first();
+        if ($jithma) {
+            $bookings[] = [
+                'patient_id' => $jithma->id,
+                'resource_person_id' => $professionals->first()->id,
+                'scheduled_at' => now()->addDays(4)->setTime(15, 30),
+                'status' => BookingStatus::CONFIRMED,
+                'patient_notes' => 'First therapy session - looking for support with stress management and work-life balance.',
+            ];
+        }
+
         foreach ($bookings as $bookingData) {
             // Get a service from the professional
             $service = ServiceProgram::where('resource_person_id', $bookingData['resource_person_id'])
