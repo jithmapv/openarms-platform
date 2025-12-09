@@ -73,10 +73,10 @@
                     </div>
 
                     <div style="margin-bottom: 10px;">
-                        @if($profile->specializations)
-                            @foreach(json_decode($profile->specializations, true) as $specialization)
+                        @if($profile->modalities)
+                            @foreach($profile->modalities as $modality)
                                 <span style="display: inline-block; background-color: #e0f2f1; color: var(--primary); padding: 4px 10px; border-radius: 12px; font-size: 12px; margin-right: 5px; margin-bottom: 5px;">
-                                    {{ $specialization }}
+                                    {{ $modality }}
                                 </span>
                             @endforeach
                         @endif
@@ -88,7 +88,7 @@
 
                     <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid #e5e7eb;">
                         <span style="color: #2d3748; font-weight: 600;">
-                            ${{ number_format($profile->services->min('price_per_session'), 0) }}/session
+                            ${{ number_format($profile->services->min('price'), 0) }}/session
                         </span>
                         <a href="{{ route('professional.show', $profile->user->id) }}" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">View Profile</a>
                     </div>
