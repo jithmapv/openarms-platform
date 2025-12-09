@@ -3,10 +3,23 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\UserRole;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $remember_token
+ * @property UserRole $role
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -21,6 +34,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -43,6 +57,79 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    /**
+     * Check if user has a specific role
+     */
+    public function hasRole(UserRole $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    /**
+     * Check if user is a patient
+     */
+    public function isPatient(): bool
+    {
+        return $this->role === UserRole::PATIENT;
+    }
+
+    /**
+     * Check if user is a resource person
+     */
+    public function isResourcePerson(): bool
+    {
+        return $this->role === UserRole::RESOURCE_PERSON;
+    }
+
+    /**
+     * Check if user is an admin
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === UserRole::ADMIN;
+    }
+
+    /**
+     * Get the patient profile
+     */
+    public function patientProfile(): HasOne
+    {
+        return $this->hasOne(PatientProfile::class);
+    }
+
+    /**
+     * Get the resource person profile
+     */
+    public function resourcePersonProfile(): HasOne
+    {
+        return $this->hasOne(ResourcePersonProfile::class);
+    }
+
+    /**
+     * Get bookings where this user is the resource person
+     */
+    public function resourcePersonBookings()
+    {
+        return $this->hasMany(Booking::class, 'resource_person_id');
+    }
+
+    /**
+     * Get bookings where this user is the patient
+     */
+    public function patientBookings()
+    {
+        return $this->hasMany(Booking::class, 'patient_id');
+    }
+
+    /**
+     * Get availability slots for resource person
+     */
+    public function availabilitySlots()
+    {
+        return $this->hasMany(AvailabilitySlot::class, 'resource_person_id');
     }
 }

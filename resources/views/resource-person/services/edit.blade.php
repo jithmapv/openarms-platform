@@ -1,0 +1,214 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center mb-4">
+                <a href="{{ route('resource-person.services.index') }}" class="text-gray-600 hover:text-gray-900 mr-4">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </a>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Edit Service</h1>
+                    <p class="text-gray-600 mt-1">Update your service program details</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white rounded-lg shadow-md p-8">
+            <form action="{{ route('resource-person.services.update', $service) }}" method="POST">
+                @csrf
+                @method('PUT')
+
+                <!-- Title -->
+                <div class="mb-6">
+                    <label for="title" class="block text-sm font-medium text-gray-700 mb-2">
+                        Service Title <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="title" id="title" value="{{ old('title', $service->title) }}"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('title') border-red-500 @enderror"
+                        placeholder="e.g., Individual Counseling Session" required>
+                    @error('title')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Description -->
+                <div class="mb-6">
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                        Description <span class="text-red-500">*</span>
+                    </label>
+                    <textarea name="description" id="description" rows="5"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('description') border-red-500 @enderror"
+                        placeholder="Describe your service, what it includes, and what clients can expect..." required>{{ old('description', $service->description) }}</textarea>
+                    @error('description')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-gray-500 text-sm mt-1">Provide a detailed description to help clients understand your service</p>
+                </div>
+
+                <!-- Duration & Price -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="duration_minutes" class="block text-sm font-medium text-gray-700 mb-2">
+                            Duration (minutes) <span class="text-red-500">*</span>
+                        </label>
+                        <select name="duration_minutes" id="duration_minutes"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('duration_minutes') border-red-500 @enderror" required>
+                            <option value="">Select duration</option>
+                            <option value="15" {{ old('duration_minutes', $service->duration_minutes) == 15 ? 'selected' : '' }}>15 minutes</option>
+                            <option value="30" {{ old('duration_minutes', $service->duration_minutes) == 30 ? 'selected' : '' }}>30 minutes</option>
+                            <option value="45" {{ old('duration_minutes', $service->duration_minutes) == 45 ? 'selected' : '' }}>45 minutes</option>
+                            <option value="60" {{ old('duration_minutes', $service->duration_minutes) == 60 ? 'selected' : '' }}>1 hour</option>
+                            <option value="90" {{ old('duration_minutes', $service->duration_minutes) == 90 ? 'selected' : '' }}>1.5 hours</option>
+                            <option value="120" {{ old('duration_minutes', $service->duration_minutes) == 120 ? 'selected' : '' }}>2 hours</option>
+                            <option value="180" {{ old('duration_minutes', $service->duration_minutes) == 180 ? 'selected' : '' }}>3 hours</option>
+                        </select>
+                        @error('duration_minutes')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="price_per_session" class="block text-sm font-medium text-gray-700 mb-2">
+                            Price per Session ($) <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
+                            <input type="number" name="price_per_session" id="price_per_session"
+                                value="{{ old('price_per_session', $service->price) }}" step="0.01" min="0"
+                                class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('price_per_session') border-red-500 @enderror"
+                                placeholder="0.00" required>
+                        </div>
+                        @error('price_per_session')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- Delivery Mode -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Delivery Mode <span class="text-red-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition @error('delivery_mode') border-red-500 @else border-gray-300 @enderror has-[:checked]:border-primary has-[:checked]:bg-green-50">
+                            <input type="radio" name="delivery_mode" value="online" {{ old('delivery_mode', $service->delivery_mode) == 'online' ? 'checked' : '' }} class="sr-only" required>
+                            <div class="flex items-center">
+                                <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                                <span class="font-medium text-gray-900">Online</span>
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition @error('delivery_mode') border-red-500 @else border-gray-300 @enderror has-[:checked]:border-primary has-[:checked]:bg-green-50">
+                            <input type="radio" name="delivery_mode" value="in_person" {{ old('delivery_mode', $service->delivery_mode) == 'in_person' ? 'checked' : '' }} class="sr-only">
+                            <div class="flex items-center">
+                                <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span class="font-medium text-gray-900">In-Person</span>
+                            </div>
+                        </label>
+
+                        <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition @error('delivery_mode') border-red-500 @else border-gray-300 @enderror has-[:checked]:border-primary has-[:checked]:bg-green-50">
+                            <input type="radio" name="delivery_mode" value="both" {{ old('delivery_mode', $service->delivery_mode) == 'both' ? 'checked' : '' }} class="sr-only">
+                            <div class="flex items-center">
+                                <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                                </svg>
+                                <span class="font-medium text-gray-900">Both</span>
+                            </div>
+                        </label>
+                    </div>
+                    @error('delivery_mode')
+                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Active Status -->
+                <div class="mb-8">
+                    <label class="flex items-center cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $service->is_active) ? 'checked' : '' }}
+                            class="w-5 h-5 text-primary rounded focus:ring-primary">
+                        <span class="ml-3 text-sm font-medium text-gray-700">
+                            Service is active and available for booking
+                        </span>
+                    </label>
+                    <p class="text-gray-500 text-sm mt-1 ml-8">Uncheck to temporarily disable bookings for this service</p>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex space-x-4">
+                    <button type="submit"
+                        class="flex-1 px-6 py-3 bg-primary hover:opacity-90 text-white rounded-lg font-medium transition">
+                        Update Service
+                    </button>
+                    <a href="{{ route('resource-person.services.index') }}"
+                        class="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg font-medium transition">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Service Stats (if bookings exist) -->
+        @if($service->bookings()->count() > 0)
+        <div class="mt-6 bg-gray-50 border border-gray-200 rounded-lg p-4">
+            <h3 class="font-medium text-gray-900 mb-3 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Service Statistics
+            </h3>
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">Total Bookings</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ $service->bookings()->count() }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Completed</p>
+                    <p class="text-2xl font-bold text-green-600">{{ $service->bookings()->where('status', 'completed')->count() }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Upcoming</p>
+                    <p class="text-2xl font-bold text-blue-600">{{ $service->bookings()->whereIn('status', ['pending', 'confirmed'])->count() }}</p>
+                </div>
+            </div>
+        </div>
+        @endif
+    </div>
+</div>
+
+<style>
+:root {
+    --primary: #3FC787;
+    --color-2: #39AC9F;
+    --color-3: #3DB5A9;
+    --color-4: #28C1A3;
+    --color-5: #3DC7AE;
+}
+
+.bg-primary {
+    background-color: var(--primary);
+}
+
+.focus\:ring-primary:focus {
+    --tw-ring-color: var(--primary);
+}
+
+.has-\[\:checked\]\:border-primary:has(:checked) {
+    border-color: var(--primary);
+}
+
+.text-primary {
+    color: var(--primary);
+}
+</style>
+@endsection
