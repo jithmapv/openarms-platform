@@ -55,7 +55,11 @@
                                    id="scheduled_date"
                                    min="{{ now()->addDay()->format('Y-m-d') }}"
                                    max="{{ now()->addDays(30)->format('Y-m-d') }}"
-                                   class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('scheduled_date') border-red-500 @else border-gray-300 @enderror"
+                                   @class([
+                                       'w-full px-4 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                       'border border-red-500' => $errors->has('scheduled_date'),
+                                       'border border-gray-300' => ! $errors->has('scheduled_date'),
+                                   ])
                                    required
                                    onchange="loadTimeSlots()">
                             @error('scheduled_date')
@@ -85,7 +89,11 @@
                             <textarea name="notes"
                                       id="notes"
                                       rows="3"
-                                      class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('notes') border-red-500 @else border-gray-300 @enderror"
+                                      @class([
+                                          'w-full px-4 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                          'border border-red-500' => $errors->has('notes'),
+                                          'border border-gray-300' => ! $errors->has('notes'),
+                                      ])
                                       placeholder="Any specific concerns or topics you'd like to discuss...">{{ old('notes') }}</textarea>
                             @error('notes')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>

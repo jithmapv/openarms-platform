@@ -160,7 +160,7 @@
                     <div class="space-y-3">
                         @foreach($topServices as $index => $service)
                         <div class="flex items-center space-x-3">
-                            <div class="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-sm font-bold text-gray-600">
+                            <div class="shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-sm font-bold text-gray-600">
                                 {{ $index + 1 }}
                             </div>
                             <div class="flex-1 min-w-0">
@@ -191,7 +191,7 @@
                     <div class="space-y-3">
                         @foreach($topResourcePersons as $index => $resourcePerson)
                         <div class="flex items-center space-x-3">
-                            <div class="flex-shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-sm font-bold text-gray-600">
+                            <div class="shrink-0 w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-sm font-bold text-gray-600">
                                 {{ $index + 1 }}
                             </div>
                             <div class="flex-1 min-w-0">

@@ -126,7 +126,11 @@
                             id="resolution_notes"
                             name="resolution_notes"
                             rows="4"
-                            class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('resolution_notes') border-red-500 @enderror border-gray-300"
+                            @class([
+                                'w-full px-4 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                'border border-red-500' => $errors->has('resolution_notes'),
+                                'border border-gray-300' => ! $errors->has('resolution_notes'),
+                            ])
                             placeholder="Describe the action taken and resolution..."
                             required
                         >{{ old('resolution_notes') }}</textarea>

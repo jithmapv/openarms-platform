@@ -25,17 +25,17 @@
                         <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;">
                             <div>
                                 <h3 style="margin: 0 0 10px 0; color: #2d3748; font-size: 18px;">
-                                    {{ $booking->service->title }}
+                                    {{ $booking->serviceProgram?->title ?? 'Service Unavailable' }}
                                 </h3>
                                 <p style="margin: 5px 0; color: #718096;">
-                                    With: <strong>{{ $booking->resourcePerson->user->name }}</strong>
+                                    With: <strong>{{ $booking->resourcePerson?->name ?? 'Professional Unavailable' }}</strong>
                                 </p>
                                 <p style="margin: 5px 0; color: #718096;">
                                     📅 {{ $booking->scheduled_at->format('l, M d, Y') }}
                                 </p>
                                 <p style="margin: 5px 0; color: #718096;">
                                     🕒 {{ $booking->scheduled_at->format('g:i A') }}
-                                    ({{ $booking->service->duration_minutes }} minutes)
+                                    ({{ $booking->serviceProgram?->duration_minutes ?? 'N/A' }} minutes)
                                 </p>
                                 <p style="margin: 5px 0; color: #718096;">
                                     📍 {{ ucfirst($booking->delivery_mode) }}
@@ -99,10 +99,10 @@
                         <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px;">
                             <div>
                                 <h3 style="margin: 0 0 10px 0; color: #2d3748; font-size: 16px;">
-                                    {{ $booking->service->title }}
+                                    {{ $booking->serviceProgram?->title ?? 'Service Unavailable' }}
                                 </h3>
                                 <p style="margin: 5px 0; color: #718096; font-size: 14px;">
-                                    With: {{ $booking->resourcePerson->user->name }} •
+                                    With: {{ $booking->resourcePerson?->name ?? 'Professional Unavailable' }} •
                                     {{ $booking->scheduled_at->format('M d, Y') }}
                                 </p>
                                 <p style="margin: 5px 0 0 0;">

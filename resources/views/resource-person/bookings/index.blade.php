@@ -37,8 +37,8 @@
                         <div class="flex-1">
                             <!-- Service & Patient Info -->
                             <div class="flex items-start space-x-4">
-                                <div class="flex-shrink-0">
-                                    <div class="w-12 h-12 bg-gradient-to-br from-primary to-color-2 rounded-full flex items-center justify-center text-white text-xl font-bold">
+                                <div class="shrink-0">
+                                    <div class="w-12 h-12 bg-linear-to-br from-primary to-color-2 rounded-full flex items-center justify-center text-white text-xl font-bold">
                                         {{ substr($booking->patient->name, 0, 1) }}
                                     </div>
                                 </div>
@@ -127,7 +127,7 @@
                         <div class="flex-1">
                             <!-- Service & Patient Info -->
                             <div class="flex items-start space-x-4">
-                                <div class="flex-shrink-0">
+                                <div class="shrink-0">
                                     <div class="w-12 h-12 bg-gray-300 rounded-full flex items-center justify-center text-gray-600 text-xl font-bold">
                                         {{ substr($booking->patient->name, 0, 1) }}
                                     </div>

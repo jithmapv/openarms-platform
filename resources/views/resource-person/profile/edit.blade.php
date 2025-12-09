@@ -59,7 +59,11 @@
                     id="bio"
                     name="bio"
                     rows="5"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('bio') border-red-500 @enderror"
+                    @class([
+                        'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                        'border-red-500' => $errors->has('bio'),
+                        'border-gray-300' => ! $errors->has('bio'),
+                    ])
                     placeholder="Tell us about your professional background, expertise, and approach..."
                     required
                 >{{ old('bio', $profile->bio) }}</textarea>
@@ -79,7 +83,11 @@
                     id="specialization"
                     name="specialization"
                     value="{{ old('specialization', $profile->specialization) }}"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('specialization') border-red-500 @enderror"
+                    @class([
+                        'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                        'border-red-500' => $errors->has('specialization'),
+                        'border-gray-300' => ! $errors->has('specialization'),
+                    ])
                     placeholder="e.g., Clinical Psychology, Career Counseling, Life Coaching"
                     required
                 >
@@ -100,7 +108,11 @@
                     value="{{ old('years_of_experience', $profile->years_of_experience) }}"
                     min="0"
                     max="100"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('years_of_experience') border-red-500 @enderror"
+                    @class([
+                        'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                        'border-red-500' => $errors->has('years_of_experience'),
+                        'border-gray-300' => ! $errors->has('years_of_experience'),
+                    ])
                     required
                 >
                 @error('years_of_experience')
@@ -118,7 +130,11 @@
                     id="languages"
                     name="languages"
                     value="{{ old('languages', $profile->languages) }}"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('languages') border-red-500 @enderror"
+                    @class([
+                        'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                        'border-red-500' => $errors->has('languages'),
+                        'border-gray-300' => ! $errors->has('languages'),
+                    ])
                     placeholder="e.g., English, Spanish, French"
                 >
                 @error('languages')
@@ -135,7 +151,11 @@
                     id="education"
                     name="education"
                     rows="3"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('education') border-red-500 @enderror"
+                    @class([
+                        'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                        'border-red-500' => $errors->has('education'),
+                        'border-gray-300' => ! $errors->has('education'),
+                    ])
                     placeholder="List your degrees and educational qualifications..."
                 >{{ old('education', $profile->education) }}</textarea>
                 @error('education')
@@ -152,7 +172,11 @@
                     id="certifications"
                     name="certifications"
                     rows="3"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('certifications') border-red-500 @enderror"
+                    @class([
+                        'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                        'border-red-500' => $errors->has('certifications'),
+                        'border-gray-300' => ! $errors->has('certifications'),
+                    ])
                     placeholder="List your professional certifications and licenses..."
                 >{{ old('certifications', $profile->certifications) }}</textarea>
                 @error('certifications')
@@ -174,7 +198,11 @@
                         value="{{ old('hourly_rate', $profile->hourly_rate) }}"
                         min="0"
                         step="0.01"
-                        class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('hourly_rate') border-red-500 @enderror"
+                        @class([
+                            'w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                            'border-red-500' => $errors->has('hourly_rate'),
+                            'border-gray-300' => ! $errors->has('hourly_rate'),
+                        ])
                         placeholder="0.00"
                     >
                 </div>

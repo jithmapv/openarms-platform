@@ -34,7 +34,11 @@
                         <select
                             id="day_of_week"
                             name="day_of_week"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('day_of_week') border-red-500 @enderror"
+                            @class([
+                                'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                'border-red-500' => $errors->has('day_of_week'),
+                                'border-gray-300' => ! $errors->has('day_of_week'),
+                            ])
                             required
                         >
                             <option value="">Select Day</option>
@@ -60,7 +64,11 @@
                             type="time"
                             id="start_time"
                             name="start_time"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('start_time') border-red-500 @enderror"
+                            @class([
+                                'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                'border-red-500' => $errors->has('start_time'),
+                                'border-gray-300' => ! $errors->has('start_time'),
+                            ])
                             required
                         >
                         @error('start_time')
@@ -77,7 +85,11 @@
                             type="time"
                             id="end_time"
                             name="end_time"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('end_time') border-red-500 @enderror"
+                            @class([
+                                'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                'border-red-500' => $errors->has('end_time'),
+                                'border-gray-300' => ! $errors->has('end_time'),
+                            ])
                             required
                         >
                         @error('end_time')

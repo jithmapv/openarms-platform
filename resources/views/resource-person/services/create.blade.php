@@ -29,7 +29,11 @@
                         Service Title <span class="text-red-500">*</span>
                     </label>
                     <input type="text" name="title" id="title" value="{{ old('title') }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('title') border-red-500 @enderror"
+                        @class([
+                            'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                            'border-red-500' => $errors->has('title'),
+                            'border-gray-300' => ! $errors->has('title'),
+                        ])
                         placeholder="e.g., Individual Counseling Session" required>
                     @error('title')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -42,7 +46,11 @@
                         Description <span class="text-red-500">*</span>
                     </label>
                     <textarea name="description" id="description" rows="5"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('description') border-red-500 @enderror"
+                        @class([
+                            'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                            'border-red-500' => $errors->has('description'),
+                            'border-gray-300' => ! $errors->has('description'),
+                        ])
                         placeholder="Describe your service, what it includes, and what clients can expect..." required>{{ old('description') }}</textarea>
                     @error('description')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -57,7 +65,11 @@
                             Duration (minutes) <span class="text-red-500">*</span>
                         </label>
                         <select name="duration_minutes" id="duration_minutes"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('duration_minutes') border-red-500 @enderror" required>
+                            @class([
+                                'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                'border-red-500' => $errors->has('duration_minutes'),
+                                'border-gray-300' => ! $errors->has('duration_minutes'),
+                            ]) required>
                             <option value="">Select duration</option>
                             <option value="15" {{ old('duration_minutes') == 15 ? 'selected' : '' }}>15 minutes</option>
                             <option value="30" {{ old('duration_minutes') == 30 ? 'selected' : '' }}>30 minutes</option>
@@ -80,7 +92,11 @@
                             <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
                             <input type="number" name="price_per_session" id="price_per_session"
                                 value="{{ old('price_per_session') }}" step="0.01" min="0"
-                                class="w-full pl-8 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('price_per_session') border-red-500 @enderror"
+                                @class([
+                                    'w-full pl-8 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
+                                    'border-red-500' => $errors->has('price_per_session'),
+                                    'border-gray-300' => ! $errors->has('price_per_session'),
+                                ])
                                 placeholder="0.00" required>
                         </div>
                         @error('price_per_session')
@@ -95,7 +111,7 @@
                         Delivery Mode <span class="text-red-500">*</span>
                     </label>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition @error('delivery_mode') border-red-500 @else border-gray-300 @enderror has-[:checked]:border-primary has-[:checked]:bg-green-50">
+                        <label @class(['relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-primary has-[:checked]:bg-green-50', 'border-red-500' => $errors->has('delivery_mode'), 'border-gray-300' => !$errors->has('delivery_mode')])>
                             <input type="radio" name="delivery_mode" value="online" {{ old('delivery_mode') == 'online' ? 'checked' : '' }} class="sr-only" required>
                             <div class="flex items-center">
                                 <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +121,7 @@
                             </div>
                         </label>
 
-                        <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition @error('delivery_mode') border-red-500 @else border-gray-300 @enderror has-[:checked]:border-primary has-[:checked]:bg-green-50">
+                        <label @class(['relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-primary has-[:checked]:bg-green-50', 'border-red-500' => $errors->has('delivery_mode'), 'border-gray-300' => !$errors->has('delivery_mode')])>
                             <input type="radio" name="delivery_mode" value="in_person" {{ old('delivery_mode') == 'in_person' ? 'checked' : '' }} class="sr-only">
                             <div class="flex items-center">
                                 <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,7 +132,7 @@
                             </div>
                         </label>
 
-                        <label class="relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition @error('delivery_mode') border-red-500 @else border-gray-300 @enderror has-[:checked]:border-primary has-[:checked]:bg-green-50">
+                        <label @class(['relative flex items-center p-4 border-2 rounded-lg cursor-pointer hover:bg-gray-50 transition has-[:checked]:border-primary has-[:checked]:bg-green-50', 'border-red-500' => $errors->has('delivery_mode'), 'border-gray-300' => !$errors->has('delivery_mode')])>
                             <input type="radio" name="delivery_mode" value="both" {{ old('delivery_mode') == 'both' ? 'checked' : '' }} class="sr-only">
                             <div class="flex items-center">
                                 <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">

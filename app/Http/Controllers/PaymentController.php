@@ -12,6 +12,8 @@ use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
 use Stripe\Stripe;
 use Stripe\Webhook;
+use Illuminate\Support\Facades\Auth;
+
 
 class PaymentController extends Controller
 {
@@ -30,9 +32,8 @@ class PaymentController extends Controller
     {
         try {
             // Verify booking belongs to authenticated user
-            /** @var int|null $userId */
-            $userId = auth()->id();
-            if ($booking->patient_id !== $userId) {
+            if ($booking->patient_id !== Auth::id()) {
+
                 return response()->json(['error' => 'Unauthorized'], 403);
             }
 

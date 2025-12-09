@@ -19,6 +19,8 @@ use Illuminate\Notifications\Notifiable;
  * @property UserRole $role
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
+ * @property-read \App\Models\PatientProfile|null $patientProfile
+ * @property-read \App\Models\ResourcePersonProfile|null $resourcePersonProfile
  */
 class User extends Authenticatable
 {
