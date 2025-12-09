@@ -22,8 +22,8 @@ class Certificate extends Model
     ];
 
     protected $casts = [
-        'issue_date' => 'date',
-        'expiry_date' => 'date',
+        'issue_date' => 'datetime',
+        'expiry_date' => 'datetime',
         'verified_at' => 'datetime',
     ];
 
