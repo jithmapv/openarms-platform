@@ -31,13 +31,13 @@
                             <h3 class="font-semibold text-gray-900 mb-2">{{ $service->title }}</h3>
                             <div class="grid grid-cols-2 gap-4 text-sm">
                                 <div class="flex items-center text-gray-700">
-                                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     {{ $service->duration_minutes }} minutes
                                 </div>
                                 <div class="flex items-center text-gray-700">
-                                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                     ${{ number_format($service->price, 2) }}
@@ -55,7 +55,7 @@
                                    id="scheduled_date"
                                    min="{{ now()->addDay()->format('Y-m-d') }}"
                                    max="{{ now()->addDays(30)->format('Y-m-d') }}"
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('scheduled_date') border-red-500 @enderror"
+                                   class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('scheduled_date') border-red-500 @else border-gray-300 @enderror"
                                    required
                                    onchange="loadTimeSlots()">
                             @error('scheduled_date')
@@ -85,7 +85,7 @@
                             <textarea name="notes"
                                       id="notes"
                                       rows="3"
-                                      class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('notes') border-red-500 @enderror"
+                                      class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent @error('notes') border-red-500 @else border-gray-300 @enderror"
                                       placeholder="Any specific concerns or topics you'd like to discuss...">{{ old('notes') }}</textarea>
                             @error('notes')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -107,7 +107,7 @@
                 <div class="bg-white rounded-lg shadow-md p-6 sticky top-6">
                     <h3 class="font-bold text-gray-900 mb-4">Professional</h3>
                     <div class="flex items-center space-x-3 mb-6">
-                        <div class="w-12 h-12 bg-gradient-to-br from-primary to-color-2 rounded-full flex items-center justify-center text-white font-bold">
+                        <div class="w-12 h-12 bg-linear-to-br from-primary to-color-2 rounded-full flex items-center justify-center text-white font-bold">
                             {{ substr($service->resourcePerson->name, 0, 1) }}
                         </div>
                         <div>
@@ -122,25 +122,25 @@
                         <h3 class="font-bold text-gray-900 mb-4">Important Information</h3>
                         <ul class="space-y-3 text-sm text-gray-700">
                             <li class="flex items-start">
-                                <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 mr-2 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 <span>Payment is required to confirm booking</span>
                             </li>
                             <li class="flex items-start">
-                                <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 mr-2 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 <span>Google Meet link will be sent after confirmation</span>
                             </li>
                             <li class="flex items-start">
-                                <svg class="w-5 h-5 mr-2 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 mr-2 text-green-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 <span>Free cancellation up to 24 hours before session</span>
                             </li>
                             <li class="flex items-start">
-                                <svg class="w-5 h-5 mr-2 text-yellow-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-5 h-5 mr-2 text-yellow-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                                 </svg>
                                 <span>Cancellations within 24 hours are non-refundable</span>

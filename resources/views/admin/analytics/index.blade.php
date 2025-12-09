@@ -167,7 +167,7 @@
                                 <p class="text-sm font-medium text-gray-900 truncate">{{ $service->title }}</p>
                                 <p class="text-xs text-gray-500">${{ number_format($service->price, 2) }} · {{ $service->duration_minutes }} min</p>
                             </div>
-                            <div class="flex-shrink-0">
+                            <div class="shrink-0">
                                 <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-primary text-white">
                                     {{ $service->bookings_count }} bookings
                                 </span>
@@ -198,7 +198,7 @@
                                 <p class="text-sm font-medium text-gray-900 truncate">{{ $resourcePerson->name }}</p>
                                 <p class="text-xs text-gray-500">{{ $resourcePerson->email }}</p>
                             </div>
-                            <div class="flex-shrink-0">
+                            <div class="shrink-0">
                                 <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
                                     {{ $resourcePerson->resource_person_bookings_count }} completed
                                 </span>
