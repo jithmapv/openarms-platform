@@ -11,6 +11,9 @@ use App\Http\Controllers\ResourcePerson\ServiceController;
 use App\Http\Controllers\ResourcePerson\AvailabilityController;
 use App\Http\Controllers\ResourcePerson\BookingController;
 use App\Http\Controllers\ResourcePerson\GoogleCalendarController;
+use App\Http\Controllers\ResourcePerson\CertificateController;
+use App\Http\Controllers\ResourcePerson\AvailabilityExceptionController;
+use App\Http\Controllers\ResourcePerson\EarningsController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -143,23 +146,27 @@ Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::get('/resource-person/google/disconnect', [GoogleCalendarController::class, 'disconnect'])->name('resource-person.google.disconnect');
 
     // Resource Person profile view
-    Route::get('/resource-person/profile', [\App\Http\Controllers\ResourcePerson\ProfileController::class, 'show'])->name('resource-person.profile.show');
+    Route::get('/resource-person/profile', [ProfileController::class, 'show'])->name('resource-person.profile.show');
 
     // Resource Person certificates
-    Route::get('/resource-person/certificates', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'index'])->name('resource-person.certificates.index');
-    Route::get('/resource-person/certificates/create', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'create'])->name('resource-person.certificates.create');
-    Route::post('/resource-person/certificates', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'store'])->name('resource-person.certificates.store');
-    Route::delete('/resource-person/certificates/{certificate}', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'destroy'])->name('resource-person.certificates.destroy');
+    Route::get('/resource-person/certificates', [CertificateController::class, 'index'])->name('resource-person.certificates.index');
+    Route::get('/resource-person/certificates/create', [CertificateController::class, 'create'])->name('resource-person.certificates.create');
+    Route::post('/resource-person/certificates', [CertificateController::class, 'store'])->name('resource-person.certificates.store');
+    Route::delete('/resource-person/certificates/{certificate}', [CertificateController::class, 'destroy'])->name('resource-person.certificates.destroy');
 
     // Resource Person availability exceptions
-    Route::get('/resource-person/availability/exceptions', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'index'])->name('resource-person.availability.exceptions');
-    Route::get('/resource-person/availability/exceptions/create', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'create'])->name('resource-person.availability.exceptions.create');
-    Route::post('/resource-person/availability/exceptions', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'store'])->name('resource-person.availability.exceptions.store');
-    Route::delete('/resource-person/availability/exceptions/{exception}', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'destroy'])->name('resource-person.availability.exceptions.destroy');
+    Route::get('/resource-person/availability/exceptions', [AvailabilityExceptionController::class, 'index'])->name('resource-person.availability.exceptions');
+    Route::get('/resource-person/availability/exceptions/create', [AvailabilityExceptionController::class, 'create'])->name('resource-person.availability.exceptions.create');
+    Route::post('/resource-person/availability/exceptions', [AvailabilityExceptionController::class, 'store'])->name('resource-person.availability.exceptions.store');
+    Route::delete('/resource-person/availability/exceptions/{exception}', [AvailabilityExceptionController::class, 'destroy'])->name('resource-person.availability.exceptions.destroy');
 
     // Resource Person earnings
-    Route::get('/resource-person/earnings', [\App\Http\Controllers\ResourcePerson\EarningsController::class, 'index'])->name('resource-person.earnings.index');
-    Route::get('/resource-person/payouts', [\App\Http\Controllers\ResourcePerson\EarningsController::class, 'payouts'])->name('resource-person.earnings.payouts');
+    Route::get('/resource-person/earnings', [EarningsController::class, 'index'])->name('resource-person.earnings.index');
+    Route::get('/resource-person/payouts', [EarningsController::class, 'payouts'])->name('resource-person.earnings.payouts');
+
+    // Resource Person services
+    Route::get('/resource-person/services', [ServiceController::class, 'index'])->name('resource-person.services.index');
+    Route::get('/resource-person/services/create', [ServiceController::class, 'create'])->name('resource-person.services.create');
     Route::post('/resource-person/services', [ServiceController::class, 'store'])->name('resource-person.services.store');
     Route::get('/resource-person/services/{service}/edit', [ServiceController::class, 'edit'])->name('resource-person.services.edit');
     Route::put('/resource-person/services/{service}', [ServiceController::class, 'update'])->name('resource-person.services.update');
@@ -174,30 +181,6 @@ Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::get('/resource-person/bookings', [BookingController::class, 'index'])->name('resource-person.bookings.index');
     Route::get('/resource-person/bookings/{booking}', [BookingController::class, 'show'])->name('resource-person.bookings.show');
     Route::patch('/resource-person/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('resource-person.bookings.updateStatus');
-
-    // Google Calendar integration
-    // Admin reports & moderation
-    Route::get('/admin/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('admin.reports.index');
-    Route::get('/admin/reports/{report}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('admin.reports.show');
-    Route::patch('/admin/reports/{report}/resolve', [\App\Http\Controllers\Admin\ReportController::class, 'resolve'])->name('admin.reports.resolve');
-        Route::patch('/admin/reports/{report}/dismiss', [\App\Http\Controllers\Admin\ReportController::class, 'dismiss'])->name('admin.reports.dismiss');
-    });
-
-    Route::middleware(['auth', 'role:resource_person'])->group(function () {
-        // Admin bookings
-    Route::get('/admin/bookings', [\App\Http\Controllers\Admin\BookingController::class, 'index'])->name('admin.bookings.index');
-    Route::get('/admin/bookings/{booking}', [\App\Http\Controllers\Admin\BookingController::class, 'show'])->name('admin.bookings.show');
-
-    // Admin payments
-    Route::get('/admin/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('admin.payments.index');
-    Route::get('/admin/refunds', [\App\Http\Controllers\Admin\PaymentController::class, 'refunds'])->name('admin.payments.refunds');
-
-    // Admin reviews moderation
-    Route::get('/admin/reviews', [\App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('admin.reviews.index');
-    Route::patch('/admin/reviews/{review}/publish', [\App\Http\Controllers\Admin\ReviewController::class, 'publish'])->name('admin.reviews.publish');
-    Route::patch('/admin/reviews/{review}/hide', [\App\Http\Controllers\Admin\ReviewController::class, 'hide'])->name('admin.reviews.hide');
-    Route::get('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('admin.settings.index');
-    Route::put('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('admin.settings.update');
 });
 
 
@@ -220,6 +203,24 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('admin.reports.index');
     Route::get('/admin/reports/{report}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('admin.reports.show');
     Route::patch('/admin/reports/{report}/resolve', [\App\Http\Controllers\Admin\ReportController::class, 'resolve'])->name('admin.reports.resolve');
+    Route::patch('/admin/reports/{report}/dismiss', [\App\Http\Controllers\Admin\ReportController::class, 'dismiss'])->name('admin.reports.dismiss');
+
+    // Admin bookings
+    Route::get('/admin/bookings', [\App\Http\Controllers\Admin\BookingController::class, 'index'])->name('admin.bookings.index');
+    Route::get('/admin/bookings/{booking}', [\App\Http\Controllers\Admin\BookingController::class, 'show'])->name('admin.bookings.show');
+
+    // Admin payments
+    Route::get('/admin/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('admin.payments.index');
+    Route::get('/admin/refunds', [\App\Http\Controllers\Admin\PaymentController::class, 'refunds'])->name('admin.payments.refunds');
+
+    // Admin reviews moderation
+    Route::get('/admin/reviews', [\App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('admin.reviews.index');
+    Route::patch('/admin/reviews/{review}/publish', [\App\Http\Controllers\Admin\ReviewController::class, 'publish'])->name('admin.reviews.publish');
+    Route::patch('/admin/reviews/{review}/hide', [\App\Http\Controllers\Admin\ReviewController::class, 'hide'])->name('admin.reviews.hide');
+    
+    // Admin settings
+    Route::get('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('admin.settings.index');
+    Route::put('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('admin.settings.update');
 
     // Admin analytics
     Route::get('/admin/analytics', [\App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('admin.analytics');

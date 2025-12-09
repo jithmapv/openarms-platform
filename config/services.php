@@ -42,10 +42,14 @@ return [
     ],
 
     'google' => [
-        'credentials_path' => env('GOOGLE_CREDENTIALS_PATH', storage_path('app/google-credentials.json')),
-        'access_token' => env('GOOGLE_ACCESS_TOKEN'),
-        'refresh_token' => env('GOOGLE_REFRESH_TOKEN'),
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect_uri' => env('GOOGLE_REDIRECT_URI', env('APP_URL') . '/resource-person/google/callback'),
         'calendar_id' => env('GOOGLE_CALENDAR_ID', 'primary'),
+    ],
+
+    'mailtrap' => [
+        'api_key' => env('MAILTRAP_API_KEY'),
     ],
 
 ];

@@ -16,7 +16,7 @@
         <!-- Profile Header -->
         <div class="bg-white rounded-lg shadow-sm p-8 mb-6">
             <div class="flex items-start gap-6">
-                <div class="flex-shrink-0">
+                <div class="shrink-0">
                     @if($profile->profile_picture)
                         <img src="{{ Storage::url($profile->profile_picture) }}" alt="{{ $user->name }}" class="w-24 h-24 rounded-full object-cover">
                     @else
