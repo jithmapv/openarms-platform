@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             QualificationSeeder::class,
             ServiceProgramSeeder::class,
             AvailabilitySlotSeeder::class,
+            BookingSeeder::class,
         ]);
     }
 }

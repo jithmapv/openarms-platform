@@ -1,0 +1,109 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use App\Models\ServiceProgram;
+use App\Models\Booking;
+use App\Enums\BookingStatus;
+use App\Enums\UserRole;
+use App\Jobs\GenerateGoogleMeetLink;
+use Illuminate\Database\Seeder;
+
+class BookingSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        // Get patients and professionals
+        $patients = User::where('role', UserRole::PATIENT)->get();
+        $professionals = User::where('role', UserRole::RESOURCE_PERSON)->get();
+
+        if ($patients->isEmpty() || $professionals->isEmpty()) {
+            $this->command->warn('No patients or professionals found. Please run UserSeeder first.');
+            return;
+        }
+
+        // Create bookings with different statuses
+        $bookings = [
+            // Confirmed booking scheduled for tomorrow (should trigger Google Meet creation)
+            [
+                'patient_id' => $patients->first()->id,
+                'resource_person_id' => $professionals->first()->id,
+                'scheduled_at' => now()->addDays(2)->setTime(10, 0),
+                'status' => BookingStatus::CONFIRMED,
+                'patient_notes' => 'Looking forward to discussing anxiety management strategies.',
+            ],
+            // Confirmed booking scheduled for next week
+            [
+                'patient_id' => $patients->skip(1)->first()->id,
+                'resource_person_id' => $professionals->skip(1)->first()->id,
+                'scheduled_at' => now()->addDays(5)->setTime(14, 0),
+                'status' => BookingStatus::CONFIRMED,
+                'patient_notes' => 'Need help with relationship communication.',
+            ],
+            // Pending booking awaiting confirmation
+            [
+                'patient_id' => $patients->skip(2)->first()->id,
+                'resource_person_id' => $professionals->first()->id,
+                'scheduled_at' => now()->addDays(3)->setTime(16, 0),
+                'status' => BookingStatus::PENDING,
+                'patient_notes' => 'First time seeking therapy, a bit nervous.',
+            ],
+            // Completed booking from the past
+            [
+                'patient_id' => $patients->first()->id,
+                'resource_person_id' => $professionals->skip(2)->first()->id,
+                'scheduled_at' => now()->subDays(7)->setTime(11, 0),
+                'status' => BookingStatus::COMPLETED,
+                'patient_notes' => 'Follow-up session for depression management.',
+                'resource_person_notes' => 'Client showed significant progress. Recommend continued weekly sessions.',
+            ],
+            // Cancelled booking
+            [
+                'patient_id' => $patients->skip(3)->first()->id,
+                'resource_person_id' => $professionals->skip(3)->first()->id,
+                'scheduled_at' => now()->addDays(1)->setTime(13, 0),
+                'status' => BookingStatus::CANCELLED,
+                'patient_notes' => 'Need help with career transition anxiety.',
+                'cancelled_at' => now()->subHours(2),
+                'cancelled_by' => 'patient',
+                'cancellation_reason' => 'Schedule conflict - need to reschedule',
+            ],
+        ];
+
+        foreach ($bookings as $bookingData) {
+            // Get a service from the professional
+            $service = ServiceProgram::where('resource_person_id', $bookingData['resource_person_id'])
+                ->where('is_active', true)
+                ->first();
+
+            if (!$service) {
+                continue; // Skip if no service available
+            }
+
+            $booking = Booking::create([
+                'patient_id' => $bookingData['patient_id'],
+                'resource_person_id' => $bookingData['resource_person_id'],
+                'service_program_id' => $service->id,
+                'scheduled_at' => $bookingData['scheduled_at'],
+                'status' => $bookingData['status'],
+                'patient_notes' => $bookingData['patient_notes'],
+                'resource_person_notes' => $bookingData['resource_person_notes'] ?? null,
+                'cancelled_at' => $bookingData['cancelled_at'] ?? null,
+                'cancelled_by' => $bookingData['cancelled_by'] ?? null,
+                'cancellation_reason' => $bookingData['cancellation_reason'] ?? null,
+            ]);
+
+            // Dispatch Google Meet link generation for confirmed bookings
+            if ($bookingData['status'] === BookingStatus::CONFIRMED) {
+                GenerateGoogleMeetLink::dispatch($booking);
+                $this->command->info("Dispatched Google Meet generation for booking #{$booking->id}");
+            }
+        }
+
+        $this->command->info('Created ' . count($bookings) . ' sample bookings');
+    }
+}
