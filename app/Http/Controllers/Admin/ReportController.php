@@ -47,4 +47,21 @@ class ReportController extends Controller
         return redirect()->route('admin.reports.index')
             ->with('success', 'Report resolved successfully!');
     }
+
+    public function dismiss(Request $request, Report $report)
+    {
+        $validated = $request->validate([
+            'dismissal_reason' => 'nullable|string|max:500',
+        ]);
+
+        $report->update([
+            'status' => 'dismissed',
+            'assigned_to' => Auth::id(),
+            'resolved_at' => now(),
+            'resolution_notes' => $validated['dismissal_reason'] ?? 'Report dismissed by admin.',
+        ]);
+
+        return redirect()->route('admin.reports.index')
+            ->with('success', 'Report dismissed successfully.');
+    }
 }

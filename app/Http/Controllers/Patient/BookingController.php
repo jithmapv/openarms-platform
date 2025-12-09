@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Patient;
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\BookingReschedule;
+use App\Models\Review;
 use App\Models\ServiceProgram;
+use App\Models\PlatformSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -166,5 +169,163 @@ class BookingController extends Controller
 
         return redirect()->route('patient.bookings.index')
             ->with('success', $message);
+    }
+
+    public function showReschedule(Booking $booking)
+    {
+        // Authorize
+        if ($booking->patient_id !== Auth::id()) {
+            abort(403, 'Unauthorized access');
+        }
+
+        // Can only reschedule confirmed bookings
+        if ($booking->status !== BookingStatus::CONFIRMED) {
+            return back()->with('error', 'Only confirmed bookings can be rescheduled.');
+        }
+
+        // Check if within reschedule window
+        $rescheduleHours = PlatformSetting::get('reschedule_hours', 24);
+        $hoursUntilBooking = \Carbon\Carbon::now()->diffInHours($booking->scheduled_at, false);
+
+        if ($hoursUntilBooking < $rescheduleHours) {
+            return back()->with('error', "Bookings can only be rescheduled at least {$rescheduleHours} hours in advance.");
+        }
+
+        $booking->load(['serviceProgram', 'resourcePerson']);
+
+        return view('patient.bookings.reschedule', compact('booking'));
+    }
+
+    public function reschedule(Request $request, Booking $booking)
+    {
+        // Authorize
+        if ($booking->patient_id !== Auth::id()) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $validated = $request->validate([
+            'scheduled_at' => 'required|date|after:now',
+            'reason' => 'nullable|string|max:500',
+        ]);
+
+        // Check if within reschedule window
+        $rescheduleHours = PlatformSetting::get('reschedule_hours', 24);
+        $hoursUntilBooking = \Carbon\Carbon::now()->diffInHours($booking->scheduled_at, false);
+
+        if ($hoursUntilBooking < $rescheduleHours) {
+            return back()->with('error', "Bookings can only be rescheduled at least {$rescheduleHours} hours in advance.");
+        }
+
+        $oldScheduledAt = $booking->scheduled_at;
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $validated, $oldScheduledAt) {
+            // Create reschedule record
+            BookingReschedule::create([
+                'booking_id' => $booking->id,
+                'old_scheduled_at' => $oldScheduledAt,
+                'new_scheduled_at' => $validated['scheduled_at'],
+                'reason' => $validated['reason'] ?? null,
+                'initiated_by' => Auth::id(),
+                'status' => 'approved',
+            ]);
+
+            // Update booking
+            $booking->update([
+                'scheduled_at' => $validated['scheduled_at'],
+            ]);
+
+            // Update Google Calendar event if exists
+            if ($booking->google_calendar_event_id) {
+                try {
+                    $client = new \Google_Client();
+                    $client->setAuthConfig(config('services.google.credentials_path'));
+                    $client->addScope(\Google\Service\Calendar::CALENDAR);
+                    $accessToken = config('services.google.access_token');
+                    if ($accessToken) {
+                        $client->setAccessToken($accessToken);
+                    }
+
+                    $service = new \Google\Service\Calendar($client);
+                    $calendarId = config('services.google.calendar_id', 'primary');
+
+                    $event = $service->events->get($calendarId, $booking->google_calendar_event_id);
+                    $event->setStart(new \Google\Service\Calendar\EventDateTime([
+                        'dateTime' => \Carbon\Carbon::parse($validated['scheduled_at'])->toRfc3339String(),
+                    ]));
+                    $event->setEnd(new \Google\Service\Calendar\EventDateTime([
+                        'dateTime' => \Carbon\Carbon::parse($validated['scheduled_at'])->addHour()->toRfc3339String(),
+                    ]));
+
+                    $service->events->update($calendarId, $booking->google_calendar_event_id, $event);
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::warning('Failed to update Google Calendar event', [
+                        'booking_id' => $booking->id,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            }
+        });
+
+        return redirect()->route('patient.bookings.show', $booking)
+            ->with('success', 'Booking rescheduled successfully!');
+    }
+
+    public function showReview(Booking $booking)
+    {
+        // Authorize
+        if ($booking->patient_id !== Auth::id()) {
+            abort(403, 'Unauthorized access');
+        }
+
+        // Can only review completed bookings
+        if ($booking->status !== BookingStatus::COMPLETED) {
+            return back()->with('error', 'Only completed sessions can be reviewed.');
+        }
+
+        // Check if already reviewed
+        $existingReview = Review::where('booking_id', $booking->id)->first();
+        if ($existingReview) {
+            return back()->with('error', 'You have already reviewed this session.');
+        }
+
+        $booking->load(['serviceProgram', 'resourcePerson']);
+
+        return view('patient.bookings.review', compact('booking'));
+    }
+
+    public function storeReview(Request $request, Booking $booking)
+    {
+        // Authorize
+        if ($booking->patient_id !== Auth::id()) {
+            abort(403, 'Unauthorized access');
+        }
+
+        // Can only review completed bookings
+        if ($booking->status !== BookingStatus::COMPLETED) {
+            return back()->with('error', 'Only completed sessions can be reviewed.');
+        }
+
+        // Check if already reviewed
+        $existingReview = Review::where('booking_id', $booking->id)->first();
+        if ($existingReview) {
+            return back()->with('error', 'You have already reviewed this session.');
+        }
+
+        $validated = $request->validate([
+            'rating' => 'required|integer|min:1|max:5',
+            'comment' => 'nullable|string|max:1000',
+        ]);
+
+        Review::create([
+            'booking_id' => $booking->id,
+            'patient_id' => Auth::id(),
+            'resource_person_id' => $booking->resource_person_id,
+            'rating' => $validated['rating'],
+            'comment' => $validated['comment'] ?? null,
+            'status' => 'pending',
+        ]);
+
+        return redirect()->route('patient.bookings.show', $booking)
+            ->with('success', 'Thank you for your review! It will be published after moderation.');
     }
 }

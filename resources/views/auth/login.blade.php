@@ -33,6 +33,10 @@
                 </label>
             </div>
 
+            <div style="text-align: right; margin-bottom: 10px;">
+                <a href="{{ route('password.request') }}" style="color: #3b82f6; font-size: 14px;">Forgot your password?</a>
+            </div>
+
             <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">Login</button>
         </form>
 

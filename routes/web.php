@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ResourcePerson\ProfileController;
 use App\Http\Controllers\ResourcePerson\ServiceController;
@@ -16,6 +19,36 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::get('/about', function () {
+    return view('public.about');
+})->name('about');
+
+Route::get('/how-it-works', function () {
+    return view('public.how-it-works');
+})->name('how-it-works');
+
+Route::get('/faq', function () {
+    return view('public.faq');
+})->name('faq');
+
+// Health check endpoint
+Route::get('/up', function () {
+    return response()->json(['status' => 'ok', 'timestamp' => now()]);
+})->name('health-check');
+
+// Legal & Safety Pages
+Route::get('/terms', function () {
+    return view('legal.terms');
+})->name('terms');
+
+Route::get('/privacy', function () {
+    return view('legal.privacy');
+})->name('privacy');
+
+Route::get('/crisis-support', function () {
+    return view('legal.crisis-support');
+})->name('crisis-support');
+
 // Authentication routes
 Route::middleware('guest')->group(function () {
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
@@ -23,9 +56,22 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+
+    // Password Reset
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Email Verification
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [VerificationController::class, 'show'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])->middleware(['signed'])->name('verification.verify');
+    Route::post('/email/verification-notification', [VerificationController::class, 'resend'])->middleware(['throttle:6,1'])->name('verification.send');
+});
 
 // Public routes
 Route::get('/search/professionals', [\App\Http\Controllers\SearchController::class, 'index'])->name('search.professionals');
@@ -44,6 +90,15 @@ Route::middleware('auth')->group(function () {
 
     // Payment routes
     Route::post('/payment/create-intent/{booking}', [\App\Http\Controllers\PaymentController::class, 'createPaymentIntent'])->name('payment.create-intent');
+
+    // Payment success/cancel pages
+    Route::get('/payments/success', function () {
+        return view('payments.success');
+    })->name('payments.success');
+
+    Route::get('/payments/cancel', function () {
+        return view('payments.cancel');
+    })->name('payments.cancel');
 });
 
 // Role-specific dashboards
@@ -57,16 +112,54 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
     Route::get('/patient/bookings/{booking}', [\App\Http\Controllers\Patient\BookingController::class, 'show'])->name('patient.bookings.show');
     Route::post('/patient/bookings', [\App\Http\Controllers\Patient\BookingController::class, 'store'])->name('patient.bookings.store');
     Route::delete('/patient/bookings/{booking}', [\App\Http\Controllers\Patient\BookingController::class, 'cancel'])->name('patient.bookings.cancel');
+
+    // Patient booking reschedule
+    Route::get('/patient/bookings/{booking}/reschedule', [\App\Http\Controllers\Patient\BookingController::class, 'showReschedule'])->name('patient.bookings.reschedule');
+    Route::post('/patient/bookings/{booking}/reschedule', [\App\Http\Controllers\Patient\BookingController::class, 'reschedule'])->name('patient.bookings.reschedule.store');
+
+    // Patient booking reviews
+    Route::get('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\BookingController::class, 'showReview'])->name('patient.bookings.review');
+    Route::post('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\BookingController::class, 'storeReview'])->name('patient.bookings.review.store');
+
+    // Patient profile view
+    Route::get('/patient/profile', [\App\Http\Controllers\Patient\ProfileController::class, 'show'])->name('patient.profile.show');
+
+    // Patient notifications
+    Route::get('/patient/notifications', [\App\Http\Controllers\Patient\NotificationController::class, 'index'])->name('patient.notifications.index');
+    Route::post('/patient/notifications/read-all', [\App\Http\Controllers\Patient\NotificationController::class, 'readAll'])->name('patient.notifications.read-all');
+
+    // Patient messages
+    Route::get('/patient/bookings/{booking}/messages', [\App\Http\Controllers\Patient\MessageController::class, 'index'])->name('patient.messages.index');
+    Route::post('/patient/bookings/{booking}/messages', [\App\Http\Controllers\Patient\MessageController::class, 'store'])->name('patient.messages.store');
 });
 
 Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::get('/resource-person/dashboard', [DashboardController::class, 'resourcePersonDashboard'])->name('resource-person.dashboard');
     Route::get('/resource-person/profile/edit', [ProfileController::class, 'edit'])->name('resource-person.profile.edit');
     Route::put('/resource-person/profile', [ProfileController::class, 'update'])->name('resource-person.profile.update');
+    // Google Calendar integration
+    Route::get('/resource-person/google/connect', [GoogleCalendarController::class, 'connect'])->name('resource-person.google.connect');
+    Route::get('/resource-person/google/callback', [GoogleCalendarController::class, 'callback'])->name('resource-person.google.callback');
+    Route::get('/resource-person/google/disconnect', [GoogleCalendarController::class, 'disconnect'])->name('resource-person.google.disconnect');
 
-    // Resource Person services
-    Route::get('/resource-person/services', [ServiceController::class, 'index'])->name('resource-person.services.index');
-    Route::get('/resource-person/services/create', [ServiceController::class, 'create'])->name('resource-person.services.create');
+    // Resource Person profile view
+    Route::get('/resource-person/profile', [\App\Http\Controllers\ResourcePerson\ProfileController::class, 'show'])->name('resource-person.profile.show');
+
+    // Resource Person certificates
+    Route::get('/resource-person/certificates', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'index'])->name('resource-person.certificates.index');
+    Route::get('/resource-person/certificates/create', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'create'])->name('resource-person.certificates.create');
+    Route::post('/resource-person/certificates', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'store'])->name('resource-person.certificates.store');
+    Route::delete('/resource-person/certificates/{certificate}', [\App\Http\Controllers\ResourcePerson\CertificateController::class, 'destroy'])->name('resource-person.certificates.destroy');
+
+    // Resource Person availability exceptions
+    Route::get('/resource-person/availability/exceptions', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'index'])->name('resource-person.availability.exceptions');
+    Route::get('/resource-person/availability/exceptions/create', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'create'])->name('resource-person.availability.exceptions.create');
+    Route::post('/resource-person/availability/exceptions', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'store'])->name('resource-person.availability.exceptions.store');
+    Route::delete('/resource-person/availability/exceptions/{exception}', [\App\Http\Controllers\ResourcePerson\AvailabilityExceptionController::class, 'destroy'])->name('resource-person.availability.exceptions.destroy');
+
+    // Resource Person earnings
+    Route::get('/resource-person/earnings', [\App\Http\Controllers\ResourcePerson\EarningsController::class, 'index'])->name('resource-person.earnings.index');
+    Route::get('/resource-person/payouts', [\App\Http\Controllers\ResourcePerson\EarningsController::class, 'payouts'])->name('resource-person.earnings.payouts');
     Route::post('/resource-person/services', [ServiceController::class, 'store'])->name('resource-person.services.store');
     Route::get('/resource-person/services/{service}/edit', [ServiceController::class, 'edit'])->name('resource-person.services.edit');
     Route::put('/resource-person/services/{service}', [ServiceController::class, 'update'])->name('resource-person.services.update');
@@ -83,10 +176,31 @@ Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::patch('/resource-person/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('resource-person.bookings.updateStatus');
 
     // Google Calendar integration
-    Route::get('/resource-person/google/connect', [GoogleCalendarController::class, 'connect'])->name('resource-person.google.connect');
-    Route::get('/resource-person/google/callback', [GoogleCalendarController::class, 'callback'])->name('resource-person.google.callback');
-    Route::get('/resource-person/google/disconnect', [GoogleCalendarController::class, 'disconnect'])->name('resource-person.google.disconnect');
+    // Admin reports & moderation
+    Route::get('/admin/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('admin.reports.index');
+    Route::get('/admin/reports/{report}', [\App\Http\Controllers\Admin\ReportController::class, 'show'])->name('admin.reports.show');
+    Route::patch('/admin/reports/{report}/resolve', [\App\Http\Controllers\Admin\ReportController::class, 'resolve'])->name('admin.reports.resolve');
+        Route::patch('/admin/reports/{report}/dismiss', [\App\Http\Controllers\Admin\ReportController::class, 'dismiss'])->name('admin.reports.dismiss');
+    });
+
+    Route::middleware(['auth', 'role:resource_person'])->group(function () {
+        // Admin bookings
+    Route::get('/admin/bookings', [\App\Http\Controllers\Admin\BookingController::class, 'index'])->name('admin.bookings.index');
+    Route::get('/admin/bookings/{booking}', [\App\Http\Controllers\Admin\BookingController::class, 'show'])->name('admin.bookings.show');
+
+    // Admin payments
+    Route::get('/admin/payments', [\App\Http\Controllers\Admin\PaymentController::class, 'index'])->name('admin.payments.index');
+    Route::get('/admin/refunds', [\App\Http\Controllers\Admin\PaymentController::class, 'refunds'])->name('admin.payments.refunds');
+
+    // Admin reviews moderation
+    Route::get('/admin/reviews', [\App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('admin.reviews.index');
+    Route::patch('/admin/reviews/{review}/publish', [\App\Http\Controllers\Admin\ReviewController::class, 'publish'])->name('admin.reviews.publish');
+    Route::patch('/admin/reviews/{review}/hide', [\App\Http\Controllers\Admin\ReviewController::class, 'hide'])->name('admin.reviews.hide');
+    Route::get('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('admin.settings.index');
+    Route::put('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('admin.settings.update');
 });
+
+
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [DashboardController::class, 'adminDashboard'])->name('admin.dashboard');
