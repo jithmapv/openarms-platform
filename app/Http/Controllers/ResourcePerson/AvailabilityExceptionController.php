@@ -33,7 +33,7 @@ class AvailabilityExceptionController extends Controller
         ]);
 
         AvailabilityException::create([
-            'user_id' => Auth::id(),
+            'resource_person_id' => Auth::id(),
             'start_date' => $validated['start_date'],
             'end_date' => $validated['end_date'],
             'reason' => $validated['reason'],
@@ -47,7 +47,7 @@ class AvailabilityExceptionController extends Controller
     public function destroy(AvailabilityException $exception)
     {
         // Authorize
-        if ($exception->user_id !== Auth::id()) {
+        if ($exception->resource_person_id !== Auth::id()) {
             abort(403, 'Unauthorized access');
         }
 

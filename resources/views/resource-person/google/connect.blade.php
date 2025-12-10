@@ -36,7 +36,7 @@
             </ol>
         </div>
 
-        @if(!config('services.google.client_id'))
+        @if(!config('services.google.client_id') || isset($configurationMissing) && $configurationMissing)
         <div style="background: #fff5f5; border: 1px solid #fc8181; border-radius: 8px; padding: 15px; margin-bottom: 30px;">
             <p style="color: #c53030; margin: 0; font-size: 14px;">
                 <strong>⚠️ Configuration Required:</strong> Google OAuth credentials need to be configured. Please contact your administrator.
@@ -49,7 +49,7 @@
                 Back to Dashboard
             </a>
 
-            @if(config('services.google.client_id'))
+            @if(config('services.google.client_id') && isset($authUrl) && $authUrl)
                 <a href="{{ $authUrl }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 8px;">
                     <svg width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
                         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -64,9 +64,7 @@
                     Connect Google Calendar (Setup Required)
                 </button>
             @endif
-        </div>
-
-        <div style="margin-top: 30px; padding: 15px; background: #f7fafc; border-radius: 8px;">
+        </div>        <div style="margin-top: 30px; padding: 15px; background: #f7fafc; border-radius: 8px;">
             <h4 style="margin-top: 0; color: #2d3748; font-size: 14px;">Privacy & Permissions:</h4>
             <p style="color: #4a5568; margin: 0; font-size: 13px; line-height: 1.6;">
                 We only request access to create and manage calendar events. We never read your existing calendar events or personal information. You can disconnect at any time from your dashboard.

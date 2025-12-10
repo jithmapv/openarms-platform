@@ -22,6 +22,20 @@ class GoogleCalendarController extends Controller
         $user = Auth::user();
         $profile = $user->resourcePersonProfile;
 
+        // Check if Google OAuth is configured with valid credentials
+        $clientId = config('services.google.client_id');
+        $clientSecret = config('services.google.client_secret');
+
+        if (!$clientId || !$clientSecret ||
+            str_contains($clientId, 'your-client-id') ||
+            str_contains($clientSecret, 'your-client-secret')) {
+            return view('resource-person.google.connect', [
+                'authUrl' => null,
+                'isConnected' => false,
+                'configurationMissing' => true,
+            ]);
+        }
+
         // Check if already connected
         if ($profile->google_access_token) {
             return redirect()->route('resource-person.dashboard')
@@ -29,11 +43,21 @@ class GoogleCalendarController extends Controller
         }
 
         // Generate OAuth URL
-        $authUrl = $this->googleCalendarService->getAuthUrl();
+        try {
+            $authUrl = $this->googleCalendarService->getAuthUrl();
+        } catch (\Exception $e) {
+            Log::error('Failed to generate Google OAuth URL: ' . $e->getMessage());
+            return view('resource-person.google.connect', [
+                'authUrl' => null,
+                'isConnected' => false,
+                'configurationMissing' => true,
+            ]);
+        }
 
         return view('resource-person.google.connect', [
             'authUrl' => $authUrl,
             'isConnected' => false,
+            'configurationMissing' => false,
         ]);
     }
 

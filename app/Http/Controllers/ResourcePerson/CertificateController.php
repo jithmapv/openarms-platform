@@ -61,8 +61,8 @@ class CertificateController extends Controller
         }
 
         // Delete file
-        if (Storage::disk('private')->exists($certificate->file_path)) {
-            Storage::disk('private')->delete($certificate->file_path);
+        if (Storage::disk('local')->exists($certificate->file_path)) {
+            Storage::disk('local')->delete($certificate->file_path);
         }
 
         $certificate->delete();

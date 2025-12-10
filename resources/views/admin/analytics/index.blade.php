@@ -130,11 +130,11 @@
                             'in_person' => 'bg-green-500',
                             'both' => 'bg-purple-500',
                         ];
-                        $barColor = $modeColors[$mode->delivery_mode] ?? 'bg-gray-400';
+                        $barColor = $modeColors[$mode->delivery_mode->value] ?? 'bg-gray-400';
                     @endphp
                     <div>
                         <div class="flex justify-between text-sm mb-1">
-                            <span class="font-medium text-gray-700 capitalize">{{ str_replace('_', ' ', $mode->delivery_mode) }}</span>
+                            <span class="font-medium text-gray-700 capitalize">{{ str_replace('_', ' ', $mode->delivery_mode->value) }}</span>
                             <span class="text-gray-600">{{ number_format($mode->count) }} ({{ number_format($percentage, 1) }}%)</span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2">

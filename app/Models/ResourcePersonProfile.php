@@ -25,6 +25,9 @@ class ResourcePersonProfile extends Model
         'delivery_mode',
         'average_rating',
         'total_reviews',
+        'google_access_token',
+        'google_refresh_token',
+        'google_token_expires_at',
     ];
 
     protected $casts = [
@@ -37,6 +40,7 @@ class ResourcePersonProfile extends Model
         'delivery_mode' => DeliveryMode::class,
         'average_rating' => 'decimal:2',
         'total_reviews' => 'integer',
+        'google_token_expires_at' => 'datetime',
     ];
 
     public function user(): BelongsTo

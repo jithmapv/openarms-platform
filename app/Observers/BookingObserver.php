@@ -48,7 +48,8 @@ class BookingObserver
     protected function createGoogleCalendarEvent(Booking $booking): void
     {
         try {
-            $resourcePerson = $booking->service->user;
+            $serviceProgram = $booking->serviceProgram;
+            $resourcePerson = $serviceProgram->resourcePerson;
             $profile = $resourcePerson->resourcePersonProfile;
 
             // Skip if Google Calendar not connected
@@ -71,15 +72,15 @@ class BookingObserver
                 ]);
             }
 
-            $startTime = new \DateTime($booking->scheduled_at);
-            $endTime = (clone $startTime)->modify("+{$booking->duration_minutes} minutes");
+            $startTime = \DateTime::createFromFormat('Y-m-d H:i:s', $booking->scheduled_at->format('Y-m-d H:i:s'));
+            $endTime = (clone $startTime)->modify("+{$serviceProgram->duration_minutes} minutes");
 
-            $summary = "Session: {$booking->service->name} - {$booking->patient->name}";
+            $summary = "Session: {$serviceProgram->title} - {$booking->patient->name}";
             $description = "Booking #{$booking->id}\n"
-                . "Service: {$booking->service->name}\n"
+                . "Service: {$serviceProgram->title}\n"
                 . "Patient: {$booking->patient->name}\n"
-                . "Duration: {$booking->duration_minutes} minutes\n"
-                . "Total: \${$booking->total_amount}";
+                . "Duration: {$serviceProgram->duration_minutes} minutes\n"
+                . "Price: {$serviceProgram->currency} {$serviceProgram->price}";
 
             $eventData = $this->googleCalendarService->createEvent(
                 $tokenData['access_token'],
@@ -116,7 +117,8 @@ class BookingObserver
                 return;
             }
 
-            $resourcePerson = $booking->service->user;
+            $serviceProgram = $booking->serviceProgram;
+            $resourcePerson = $serviceProgram->resourcePerson;
             $profile = $resourcePerson->resourcePersonProfile;
 
             if (!$profile->google_access_token) {
@@ -130,15 +132,15 @@ class BookingObserver
                 $profile->google_token_expires_at
             );
 
-            $startTime = new \DateTime($booking->scheduled_at);
-            $endTime = (clone $startTime)->modify("+{$booking->duration_minutes} minutes");
+            $startTime = \DateTime::createFromFormat('Y-m-d H:i:s', $booking->scheduled_at->format('Y-m-d H:i:s'));
+            $endTime = (clone $startTime)->modify("+{$serviceProgram->duration_minutes} minutes");
 
-            $summary = "Session: {$booking->service->name} - {$booking->patient->name}";
+            $summary = "Session: {$serviceProgram->title} - {$booking->patient->name}";
             $description = "Booking #{$booking->id}\n"
-                . "Service: {$booking->service->name}\n"
+                . "Service: {$serviceProgram->title}\n"
                 . "Patient: {$booking->patient->name}\n"
-                . "Duration: {$booking->duration_minutes} minutes\n"
-                . "Total: \${$booking->total_amount}\n"
+                . "Duration: {$serviceProgram->duration_minutes} minutes\n"
+                . "Price: {$serviceProgram->currency} {$serviceProgram->price}\n"
                 . "Status: {$booking->status->value}";
 
             $this->googleCalendarService->updateEvent(
@@ -166,7 +168,8 @@ class BookingObserver
                 return;
             }
 
-            $resourcePerson = $booking->service->user;
+            $serviceProgram = $booking->serviceProgram;
+            $resourcePerson = $serviceProgram->resourcePerson;
             $profile = $resourcePerson->resourcePersonProfile;
 
             if (!$profile->google_access_token) {
