@@ -2,9 +2,22 @@
 
 namespace App\Models;
 
+use App\Enums\ReviewStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property int $booking_id
+ * @property int $patient_id
+ * @property int $resource_person_id
+ * @property int $rating
+ * @property string|null $comment
+ * @property ReviewStatus $status
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ */
 class Review extends Model
 {
     protected $fillable = [
@@ -13,16 +26,12 @@ class Review extends Model
         'resource_person_id',
         'rating',
         'comment',
-        'is_published',
-        'unpublished_at',
-        'unpublished_by',
-        'unpublish_reason',
+        'status',
     ];
 
     protected $casts = [
         'rating' => 'integer',
-        'is_published' => 'boolean',
-        'unpublished_at' => 'datetime',
+        'status' => ReviewStatus::class,
     ];
 
     public function booking(): BelongsTo
@@ -40,38 +49,50 @@ class Review extends Model
         return $this->belongsTo(User::class, 'resource_person_id');
     }
 
-    public function unpublisher(): BelongsTo
+    public function replies(): HasMany
     {
-        return $this->belongsTo(User::class, 'unpublished_by');
+        return $this->hasMany(ReviewReply::class)->latest();
     }
 
-    public function unpublish(User $admin, string $reason): void
-    {
-        $this->update([
-            'is_published' => false,
-            'unpublished_at' => now(),
-            'unpublished_by' => $admin->id,
-            'unpublish_reason' => $reason,
-        ]);
-    }
-
+    // Publish the review
     public function publish(): void
     {
-        $this->update([
-            'is_published' => true,
-            'unpublished_at' => null,
-            'unpublished_by' => null,
-            'unpublish_reason' => null,
-        ]);
+        $this->update(['status' => ReviewStatus::PUBLISHED]);
     }
 
+    // Hide the review
+    public function hide(): void
+    {
+        $this->update(['status' => ReviewStatus::HIDDEN]);
+    }
+
+    // Mark as pending
+    public function markPending(): void
+    {
+        $this->update(['status' => ReviewStatus::PENDING]);
+    }
+
+    // Scope: only published reviews
     public function scopePublished($query)
     {
-        return $query->where('is_published', true);
+        return $query->where('status', ReviewStatus::PUBLISHED);
     }
 
+    // Scope: for specific resource person
     public function scopeForResourcePerson($query, int $resourcePersonId)
     {
         return $query->where('resource_person_id', $resourcePersonId);
+    }
+
+    // Scope: recent reviews
+    public function scopeRecent($query)
+    {
+        return $query->orderBy('created_at', 'desc');
+    }
+
+    // Check if review is editable (within 7 days)
+    public function isEditable(): bool
+    {
+        return $this->created_at->diffInDays(now()) <= 7;
     }
 }

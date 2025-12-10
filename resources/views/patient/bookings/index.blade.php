@@ -117,9 +117,20 @@
                                     ">
                                         {{ ucfirst($booking->status->value) }}
                                     </span>
+                                    @if($booking->status->value === 'completed' && !$booking->review)
+                                        <span style="display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background-color: #dbeafe; color: #1e40af; margin-left: 8px;">
+                                            ⭐ Review Pending
+                                        </span>
+                                    @endif
                                 </p>
                             </div>
                             <div>
+                                @if($booking->status->value === 'completed' && !$booking->review)
+                                    <a href="{{ route('patient.bookings.review.create', $booking) }}"
+                                       class="btn btn-primary" style="font-size: 14px; padding: 8px 16px; margin-bottom: 8px; display: block;">
+                                        ⭐ Write Review
+                                    </a>
+                                @endif
                                 <a href="{{ route('patient.bookings.show', $booking) }}"
                                    class="btn btn-secondary" style="font-size: 14px; padding: 8px 16px;">
                                     View Details

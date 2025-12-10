@@ -102,6 +102,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/payments/cancel', function () {
         return view('payments.cancel');
     })->name('payments.cancel');
+
+    // Platform feedback (accessible to all authenticated users)
+    Route::get('/feedback', [\App\Http\Controllers\FeedbackController::class, 'create'])->name('feedback.create');
+    Route::post('/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->name('feedback.store');
 });
 
 // Role-specific dashboards
@@ -120,9 +124,10 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
     Route::get('/patient/bookings/{booking}/reschedule', [\App\Http\Controllers\Patient\BookingController::class, 'showReschedule'])->name('patient.bookings.reschedule');
     Route::post('/patient/bookings/{booking}/reschedule', [\App\Http\Controllers\Patient\BookingController::class, 'reschedule'])->name('patient.bookings.reschedule.store');
 
-    // Patient booking reviews
-    Route::get('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\BookingController::class, 'showReview'])->name('patient.bookings.review');
-    Route::post('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\BookingController::class, 'storeReview'])->name('patient.bookings.review.store');
+    // Patient booking reviews (NEW)
+    Route::get('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\ReviewController::class, 'create'])->name('patient.bookings.review.create');
+    Route::post('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\ReviewController::class, 'store'])->name('patient.bookings.review.store');
+    Route::patch('/patient/bookings/{booking}/review', [\App\Http\Controllers\Patient\ReviewController::class, 'update'])->name('patient.bookings.review.update');
 
     // Patient profile view
     Route::get('/patient/profile', [\App\Http\Controllers\Patient\ProfileController::class, 'show'])->name('patient.profile.show');
@@ -181,6 +186,10 @@ Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::get('/resource-person/bookings', [BookingController::class, 'index'])->name('resource-person.bookings.index');
     Route::get('/resource-person/bookings/{booking}', [BookingController::class, 'show'])->name('resource-person.bookings.show');
     Route::patch('/resource-person/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('resource-person.bookings.updateStatus');
+
+    // Resource Person reviews
+    Route::get('/resource-person/reviews', [\App\Http\Controllers\ResourcePerson\ReviewController::class, 'index'])->name('resource-person.reviews.index');
+    Route::post('/resource-person/reviews/{review}/reply', [\App\Http\Controllers\ResourcePerson\ReviewController::class, 'reply'])->name('resource-person.reviews.reply');
 });
 
 
@@ -217,7 +226,18 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/reviews', [\App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('admin.reviews.index');
     Route::patch('/admin/reviews/{review}/publish', [\App\Http\Controllers\Admin\ReviewController::class, 'publish'])->name('admin.reviews.publish');
     Route::patch('/admin/reviews/{review}/hide', [\App\Http\Controllers\Admin\ReviewController::class, 'hide'])->name('admin.reviews.hide');
-    
+    Route::delete('/admin/reviews/{review}', [\App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('admin.reviews.destroy');
+
+    // Admin review replies
+    Route::post('/admin/reviews/{review}/replies', [\App\Http\Controllers\Admin\ReviewReplyController::class, 'store'])->name('admin.review-replies.store');
+    Route::delete('/admin/review-replies/{reply}', [\App\Http\Controllers\Admin\ReviewReplyController::class, 'destroy'])->name('admin.review-replies.destroy');
+
+    // Admin platform feedback (NEW)
+    Route::get('/admin/feedback', [\App\Http\Controllers\Admin\FeedbackController::class, 'index'])->name('admin.feedback.index');
+    Route::patch('/admin/feedback/{feedback}/mark-in-review', [\App\Http\Controllers\Admin\FeedbackController::class, 'markInReview'])->name('admin.feedback.mark-in-review');
+    Route::patch('/admin/feedback/{feedback}/resolve', [\App\Http\Controllers\Admin\FeedbackController::class, 'resolve'])->name('admin.feedback.resolve');
+    Route::delete('/admin/feedback/{feedback}', [\App\Http\Controllers\Admin\FeedbackController::class, 'destroy'])->name('admin.feedback.destroy');
+
     // Admin settings
     Route::get('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'index'])->name('admin.settings.index');
     Route::put('/admin/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('admin.settings.update');

@@ -12,9 +12,17 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         $profile = $user->patientProfile;
-        $profile = $user->patientProfile;
 
-        return view('dashboards.patient', compact('user', 'profile'));
+        // Get completed bookings without reviews
+        $pendingReviews = \App\Models\Booking::where('patient_id', $user->id)
+            ->where('status', \App\Enums\BookingStatus::COMPLETED)
+            ->whereDoesntHave('review')
+            ->with(['serviceProgram', 'resourcePerson'])
+            ->latest('scheduled_at')
+            ->take(5)
+            ->get();
+
+        return view('dashboards.patient', compact('user', 'profile', 'pendingReviews'));
     }
     public function resourcePersonDashboard()
     {

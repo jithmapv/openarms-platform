@@ -134,4 +134,28 @@ class User extends Authenticatable
     {
         return $this->hasMany(AvailabilitySlot::class, 'resource_person_id');
     }
+
+    /**
+     * Get reviews written by this patient
+     */
+    public function reviewsGiven()
+    {
+        return $this->hasMany(Review::class, 'patient_id');
+    }
+
+    /**
+     * Get reviews received by this resource person
+     */
+    public function reviewsReceived()
+    {
+        return $this->hasMany(Review::class, 'resource_person_id');
+    }
+
+    /**
+     * Get platform feedback submitted by this user
+     */
+    public function platformFeedback()
+    {
+        return $this->hasMany(PlatformFeedback::class);
+    }
 }

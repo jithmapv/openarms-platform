@@ -31,11 +31,9 @@
                         @endif
 
                         <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
-                            @if($profile->average_rating)
-                            <div style="display: flex; align-items: center; gap: 4px;">
-                                <span style="color: #fbbf24; font-size: 18px;">★</span>
-                                <span style="font-weight: 600; color: #111827;">{{ number_format($profile->average_rating, 1) }}</span>
-                                <span style="color: #6b7280;">({{ $profile->total_reviews }} reviews)</span>
+                            @if($profile->average_rating > 0)
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <x-rating-stars :rating="$profile->average_rating" :size="5" :showRating="true" :count="$profile->total_reviews" />
                             </div>
                             @endif
 
@@ -142,18 +140,41 @@
                 <div style="display: flex; flex-direction: column; gap: 24px;">
                     @foreach($reviews as $review)
                     <div style="border-bottom: 1px solid #e5e7eb; padding-bottom: 24px;">
-                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 12px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
                             <div>
-                                <p style="font-weight: 600; color: #111827; margin-bottom: 4px;">{{ $review->patient->name }}</p>
-                                <div style="display: flex; gap: 2px;">
-                                    @for($i = 1; $i <= 5; $i++)
-                                    <span style="color: {{ $i <= $review->rating ? '#fbbf24' : '#d1d5db' }}; font-size: 16px;">★</span>
-                                    @endfor
-                                </div>
+                                <p style="font-weight: 600; color: #111827; margin-bottom: 8px;">{{ $review->patient->name }}</p>
+                                <x-rating-stars :rating="$review->rating" :size="4" />
                             </div>
                             <span style="font-size: 13px; color: #9ca3af;">{{ $review->created_at->diffForHumans() }}</span>
                         </div>
-                        <p style="color: #374151; line-height: 1.6;">{{ $review->comment }}</p>
+                        @if($review->comment)
+                            <p style="color: #374151; line-height: 1.6; margin-bottom: 16px;">{{ $review->comment }}</p>
+                        @endif
+
+                        @if($review->replies && $review->replies->isNotEmpty())
+                            <div style="margin-left: 32px; margin-top: 16px; padding-left: 16px; border-left: 3px solid #3b82f6;">
+                                @foreach($review->replies as $reply)
+                                    <div style="background: #eff6ff; padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                            <p style="font-weight: 600; font-size: 14px; color: #1f2937;">
+                                                {{ $reply->user->name }}
+                                            </p>
+                                            @if($reply->user->role->value === 'resource_person')
+                                                <span style="display: inline-block; padding: 2px 8px; background: #3b82f6; color: white; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                                                    Provider
+                                                </span>
+                                            @elseif($reply->user->role->value === 'admin')
+                                                <span style="display: inline-block; padding: 2px 8px; background: #9333ea; color: white; border-radius: 12px; font-size: 11px; font-weight: 600;">
+                                                    Admin
+                                                </span>
+                                            @endif
+                                            <span style="font-size: 12px; color: #9ca3af;">{{ $reply->created_at->diffForHumans() }}</span>
+                                        </div>
+                                        <p style="color: #374151; font-size: 14px; line-height: 1.5;">{{ $reply->reply }}</p>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @endif
                     </div>
                     @endforeach
                 </div>

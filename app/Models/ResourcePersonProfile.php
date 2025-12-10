@@ -63,6 +63,11 @@ class ResourcePersonProfile extends Model
         return $this->hasMany(ServiceProgram::class, 'resource_person_id', 'user_id');
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'resource_person_id', 'user_id');
+    }
+
     public function isVerified(): bool
     {
         return $this->verification_status === VerificationStatus::VERIFIED;

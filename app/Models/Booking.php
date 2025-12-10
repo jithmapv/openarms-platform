@@ -104,6 +104,9 @@ class Booking extends Model
     public function complete(): void
     {
         $this->update(['status' => BookingStatus::COMPLETED]);
+
+        // Fire event for review reminder
+        event(new \App\Events\BookingCompleted($this));
     }
 
     public function cancel(string $cancelledBy, string $reason): void

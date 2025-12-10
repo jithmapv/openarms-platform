@@ -71,6 +71,61 @@
                     </div>
                 @endif
 
+                <!-- Replies Section -->
+                @if($review->replies && $review->replies->isNotEmpty())
+                    <div class="ml-8 space-y-3 mb-4">
+                        @foreach($review->replies as $reply)
+                            <div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
+                                <div class="flex justify-between items-start mb-2">
+                                    <div>
+                                        <p class="text-sm font-semibold text-gray-900">
+                                            {{ $reply->user->name }}
+                                            @if($reply->user->role->value === 'admin')
+                                                <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">Admin</span>
+                                            @elseif($reply->user->role->value === 'resource_person')
+                                                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Provider</span>
+                                            @endif
+                                        </p>
+                                        <p class="text-xs text-gray-500">{{ $reply->created_at->diffForHumans() }}</p>
+                                    </div>
+                                    <form method="POST" action="{{ route('admin.review-replies.destroy', $reply) }}" onsubmit="return confirm('Delete this reply?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-red-600 hover:text-red-800 text-xs">Delete</button>
+                                    </form>
+                                </div>
+                                <p class="text-gray-700">{{ $reply->reply }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <!-- Admin Reply Form -->
+                <div class="ml-8 mb-4">
+                    <form action="{{ route('admin.review-replies.store', $review) }}" method="POST">
+                        @csrf
+                        <div class="mb-2">
+                            <label for="reply-{{ $review->id }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                Add admin reply
+                            </label>
+                            <textarea
+                                name="reply"
+                                id="reply-{{ $review->id }}"
+                                rows="2"
+                                maxlength="1000"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
+                                placeholder="Add a professional response..."
+                            ></textarea>
+                        </div>
+                        <button
+                            type="submit"
+                            class="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-xs font-medium"
+                        >
+                            Post Admin Reply
+                        </button>
+                    </form>
+                </div>
+
                 <div class="flex gap-3">
                     @if($review->status !== 'published')
                         <form method="POST" action="{{ route('admin.reviews.publish', $review) }}">

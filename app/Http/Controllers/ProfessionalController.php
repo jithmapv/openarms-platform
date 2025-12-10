@@ -26,9 +26,10 @@ class ProfessionalController extends Controller
             abort(404, 'Professional not found');
         }
 
-        // Get reviews
+        // Get reviews (published only)
         $reviews = Review::where('resource_person_id', $profile->user_id)
-            ->with('patient')
+            ->published()
+            ->with(['patient', 'replies.user'])
             ->latest()
             ->paginate(10);
 

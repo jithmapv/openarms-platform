@@ -52,6 +52,43 @@
         </div>
     </div>
 
+    <!-- Pending Reviews -->
+    @if($pendingReviews && $pendingReviews->count() > 0)
+    <div class="card" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-left: 4px solid #3b82f6; margin-bottom: 40px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+            <span style="font-size: 32px;">⭐</span>
+            <div>
+                <h3 style="margin: 0; color: #1e40af; font-size: 20px;">Pending Reviews</h3>
+                <p style="margin: 4px 0 0 0; color: #1e40af;">Share your experience with {{ $pendingReviews->count() }} completed {{ $pendingReviews->count() === 1 ? 'session' : 'sessions' }}</p>
+            </div>
+        </div>
+
+        <div style="display: grid; gap: 12px;">
+            @foreach($pendingReviews as $booking)
+                <div style="background: white; padding: 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+                    <div style="flex: 1;">
+                        <p style="margin: 0; font-weight: 600; color: #111827;">{{ $booking->serviceProgram->title }}</p>
+                        <p style="margin: 4px 0 0 0; color: #6b7280; font-size: 14px;">
+                            With {{ $booking->resourcePerson->name }} • {{ $booking->scheduled_at->format('M d, Y') }}
+                        </p>
+                    </div>
+                    <a href="{{ route('patient.bookings.review.create', $booking) }}" class="btn btn-primary" style="white-space: nowrap;">
+                        Write Review
+                    </a>
+                </div>
+            @endforeach
+        </div>
+
+        @if($pendingReviews->count() === 5)
+            <div style="text-align: center; margin-top: 12px;">
+                <a href="{{ route('patient.bookings.index') }}" style="color: #1e40af; font-size: 14px; text-decoration: underline;">
+                    View all bookings →
+                </a>
+            </div>
+        @endif
+    </div>
+    @endif
+
     <!-- Profile Status -->
     @if($profile->profile_completed)
     <div class="card" style="border-left: 4px solid var(--primary);">

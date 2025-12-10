@@ -32,7 +32,7 @@ class BookingController extends Controller
                 $query->where('patient_id', $user->id)
                     ->where('scheduled_at', '<', now());
             })
-            ->with(['serviceProgram', 'resourcePerson'])
+            ->with(['serviceProgram', 'resourcePerson', 'review'])
             ->orderBy('scheduled_at', 'desc')
             ->get();
 
@@ -46,7 +46,7 @@ class BookingController extends Controller
             abort(403, 'Unauthorized access');
         }
 
-        $booking->load(['serviceProgram', 'resourcePerson', 'payment']);
+        $booking->load(['serviceProgram', 'resourcePerson', 'payment', 'review.replies.user']);
 
         return view('patient.bookings.show', compact('booking'));
     }
