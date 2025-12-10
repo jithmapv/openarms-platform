@@ -42,7 +42,7 @@ class BookingController extends Controller
             abort(403, 'Unauthorized access');
         }
 
-        $booking->load(['serviceProgram', 'patient', 'payment']);
+        $booking->load(['serviceProgram', 'patient', 'payment', 'review.replies.user']);
 
         return view('resource-person.bookings.show', compact('booking'));
     }
