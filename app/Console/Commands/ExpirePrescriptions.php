@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Prescription;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
 class ExpirePrescriptions extends Command
 {
@@ -36,6 +37,6 @@ class ExpirePrescriptions extends Command
 
         $this->info("Marked {$expiredCount} prescription(s) as expired.");
 
-        return Command::SUCCESS;
+        return SymfonyCommand::SUCCESS;
     }
 }
