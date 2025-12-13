@@ -9,7 +9,7 @@
         margin: 0;
         font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         background-color: #d2edd9;
-        background-image: url('{{ asset('images/openarms-background-gradient.webp') }}');
+        background-image: url("{{ asset('storage/openarms-background-gradient.webp') }}");
         background-size: cover;
         background-repeat: no-repeat;
         background-attachment: fixed;
@@ -34,19 +34,19 @@
         overflow: hidden;
     }
 
-    /* LEFT IMAGE SECTION */
+    /* LEFT IMAGE SECTION – fills left side like the design */
     .login-left {
         flex: 1.1;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 32px 32px 32px 40px;
     }
 
     .login-left img {
-        max-width: 100%;
-        height: auto;
-        border-radius: 28px;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 32px 0 0 32px;
         display: block;
     }
 
@@ -89,18 +89,21 @@
         align-items: center;
         border-radius: 999px;
         padding: 0 18px;
-        background: linear-gradient(90deg, #ffffff 0%, #d2edd9 100%);
+        background: linear-gradient(90deg, #d2edd9 0%, #ffffff 100%);
         margin-bottom: 14px;
         box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
     }
 
     .input-icon {
-        font-size: 15px;
-        color: #6b7280;
         margin-right: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+
+    .input-icon-svg {
+        width: 18px;
+        height: 18px;
     }
 
     .form-input {
@@ -162,8 +165,8 @@
         width: 100%;
         border: none;
         border-radius: 999px;
-        background: #d2edd9;
-        color: #065f46;
+        background: #00b96b; /* center colour closer to mockup; text on top of #d2edd9 glow */
+        color: #ffffff;
         padding: 10px 18px;
         font-weight: 600;
         font-size: 15px;
@@ -211,9 +214,10 @@
         cursor: pointer;
     }
 
-    .google-btn img {
+    .google-icon {
         width: 18px;
         height: 18px;
+        flex-shrink: 0;
     }
 
     .google-btn:hover {
@@ -245,17 +249,11 @@
         }
 
         .login-left {
-            padding: 24px;
+            display: none; /* hide hero image on tablet/smaller if needed */
         }
 
         .login-right {
             padding: 32px 24px 40px;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .login-left {
-            display: none; /* hide hero image on very small screens */
         }
     }
 </style>
@@ -265,7 +263,7 @@
         <!-- LEFT IMAGE -->
         <div class="login-left">
             <img
-                src="{{ asset('images/openarms-login-left-image.webp') }}"
+                src="{{ asset('storage/openarms-login-left-image.webp') }}"
                 alt="Counselling illustration">
         </div>
 
@@ -279,12 +277,20 @@
 
                 <label for="email" class="form-label">Email</label>
                 <div class="input-wrapper">
-                    <span class="input-icon">&#128100;</span> {{-- user icon --}}
+                    <span class="input-icon">
+                        <!-- User SVG -->
+                        <svg class="input-icon-svg" xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="8" r="3" fill="#6b7280"></circle>
+                            <path fill="#6b7280"
+                                  d="M4 19c0-3.2 2.8-5.2 8-5.2s8 2 8 5.2V21H4z"/>
+                        </svg>
+                    </span>
                     <input id="email"
                            type="email"
                            name="email"
                            class="form-input"
-                           placeholder="Username or Email"
+                           placeholder="Username"
                            value="{{ old('email') }}"
                            required autofocus>
                 </div>
@@ -294,7 +300,14 @@
 
                 <label for="password" class="form-label" style="margin-top: 10px;">Password</label>
                 <div class="input-wrapper">
-                    <span class="input-icon">&#128274;</span> {{-- lock icon --}}
+                    <span class="input-icon">
+                        <!-- Lock SVG -->
+                        <svg class="input-icon-svg" xmlns="http://www.w3.org/2000/svg"
+                             viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path fill="#6b7280"
+                                  d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-5 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm-3-9V7a3 3 0 0 1 6 0v2z"/>
+                        </svg>
+                    </span>
                     <input id="password"
                            type="password"
                            name="password"
@@ -323,10 +336,26 @@
 
             <p class="google-section-title">Login with Google</p>
 
-            
+            {{-- Replace "#" with your actual Google OAuth route --}}
             <form action="#" method="GET">
                 <button type="submit" class="google-btn">
-                    <img src="{{ asset('images/google-icon.png') }}" alt="Google">
+                    <!-- GOOGLE SVG ICON -->
+                    <svg class="google-icon" xmlns="http://www.w3.org/2000/svg"
+                         viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+                        <path fill="#FFC107"
+                              d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12
+                              c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24
+                              c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"></path>
+                        <path fill="#FF3D00"
+                              d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657
+                              C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"></path>
+                        <path fill="#4CAF50"
+                              d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36
+                              c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"></path>
+                        <path fill="#1976D2"
+                              d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571l6.19,5.238
+                              C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"></path>
+                    </svg>
                     <span>Login with Google</span>
                 </button>
             </form>
