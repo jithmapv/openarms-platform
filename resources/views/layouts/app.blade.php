@@ -6,6 +6,8 @@
     <title>@yield('title', config('app.name'))</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
         :root {
             --color-1: #39AC9F;
             --color-2: #3DB5A9;
@@ -15,6 +17,8 @@
             --primary: #3FC787;
             --primary-dark: #34A672;
             --primary-light: #5FD99D;
+            --primary-color: #24c38a;
+            --nav-bg-color: #f9fafb;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; color: #333; background: #f9fafb; }
@@ -35,11 +39,78 @@
         .alert { padding: 12px 20px; border-radius: 6px; margin-bottom: 20px; }
         .alert-success { background: #d1fae5; color: #065f46; border: 1px solid var(--primary); }
         .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-        nav { background: linear-gradient(135deg, var(--color-1), var(--color-2)); color: white; padding: 15px 0; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        nav .container { display: flex; justify-content: space-between; align-items: center; }
-        nav a { color: white; text-decoration: none; margin-left: 20px; transition: opacity 0.2s; }
-        nav a:hover { opacity: 0.8; }
-        nav .logo { font-weight: 700; font-size: 20px; margin-left: 0; }
+
+        nav {
+            background-color: var(--nav-bg-color);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+            padding: 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        nav .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        nav .logo {
+            font-family: 'Poppins', system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+            font-weight: 400;
+            font-size: 24px;
+            letter-spacing: 0.02em;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin-left: 0;
+        }
+
+        nav a {
+            font-size: 14px;
+            color: #111827;
+            text-decoration: none;
+            padding: 4px 0;
+            margin-left: 20px;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+            opacity: 1;
+        }
+
+        nav .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+        }
+
+        nav .user-name {
+            opacity: 0.9;
+            font-size: 14px;
+            color: #111827;
+        }
+
+        nav .logout-btn {
+            margin-left: 0;
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+            color: #111827;
+            transition: all 0.2s;
+        }
+
+        nav .logout-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
         .card { background: white; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 24px; margin-bottom: 20px; transition: all 0.3s; border: 1px solid #f0f0f0; }
         .card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
         .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; }
