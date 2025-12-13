@@ -29,7 +29,7 @@
         padding: 40px 16px;
     }
 
-    /* MAIN WHITE CARD (same as login) */
+    /* MAIN WHITE CARD */
     .login-wrapper {
         width: 100%;
         max-width: 1100px;
@@ -63,6 +63,7 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
+        position: relative; /* so we can anchor top-right box */
     }
 
     .login-heading {
@@ -94,7 +95,7 @@
         display: block;
     }
 
-    /* GRADIENT INPUT WRAPPER: white → #d2edd9 */
+    /* GRADIENT INPUT WRAPPER: #d2edd9 → #ffffff */
     .input-wrapper {
         display: flex;
         align-items: center;
@@ -118,8 +119,7 @@
         display: block;
     }
 
-    .form-input,
-    .form-select {
+    .form-input {
         border: none;
         background: transparent;
         padding: 10px 0;
@@ -128,22 +128,12 @@
         color: #111827;
     }
 
-    .form-input::placeholder,
-    .form-select::placeholder {
+    .form-input::placeholder {
         color: #6b7280;
     }
 
-    .form-input:focus,
-    .form-select:focus {
+    .form-input:focus {
         outline: none;
-    }
-
-    .form-select {
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        appearance: none;
-        cursor: pointer;
-        background-image: none;
     }
 
     .error-text {
@@ -152,7 +142,7 @@
         margin: 4px 4px 0;
     }
 
-    /* PRIMARY BUTTON – same style as login */
+    /* PRIMARY BUTTON – same as login */
     .login-btn {
         width: 100%;
         border: none;
@@ -201,6 +191,43 @@
         text-decoration: underline;
     }
 
+    /* ROLE SWITCH BOX (top-right) */
+    .role-switch-box {
+        position: absolute;
+        top: 20px;
+        right: 24px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 1px solid #d1fae5;
+        background: #ecfdf5;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #065f46;
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.15);
+    }
+
+    .role-switch-box span {
+        opacity: 0.9;
+    }
+
+    .role-switch-box a {
+        color: #059669;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .role-switch-box a:hover {
+        text-decoration: underline;
+    }
+
+    .role-switch-icon svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+    }
+
     /* RESPONSIVE */
     @media (max-width: 1024px) {
         .login-wrapper {
@@ -209,7 +236,7 @@
         }
 
         .login-left {
-            display: none; /* hide hero image on smaller devices */
+            display: none;
         }
 
         .login-right {
@@ -219,8 +246,29 @@
         .login-form {
             max-width: 100%;
         }
+
+        .role-switch-box {
+            position: static;
+            margin-left: auto;
+            margin-bottom: 10px;
+        }
     }
 </style>
+
+@php
+    // Role comes from route or query, default to patient
+    $role = $role ?? request('role', 'patient');
+
+    $isProfessional = $role === 'resource_person';
+
+    $heading = $isProfessional
+        ? 'Create a Professional Account'
+        : 'Create a Patient Account';
+
+    $subtitle = $isProfessional
+        ? 'Join OpenArms as a professional and support people on their journey.'
+        : 'Join OpenArms and easily connect with trusted professionals.';
+@endphp
 
 <div class="auth-page-bg">
     <div class="login-wrapper">
@@ -233,11 +281,33 @@
 
         <!-- RIGHT REGISTER CONTENT -->
         <div class="login-right">
-            <h1 class="login-heading">Create an Account</h1>
-            <p class="login-subtitle">Join OpenArms and start your journey toward better wellbeing.</p>
+            {{-- Top-right box: show only on patient registration --}}
+            @if(!$isProfessional)
+                <div class="role-switch-box">
+                    <span class="role-switch-icon">
+                        <!-- briefcase/hat icon -->
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                            <path fill="#059669"
+                                  d="M10 4h4a2 2 0 0 1 2 2v1h3a1 1 0 0 1 1 1v3H4V8a1 1 0 0 1 1-1h3V6a2 2 0 0 1 2-2zm0 3h4V6h-4z"/>
+                            <path fill="#059669"
+                                  d="M4 12h16v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
+                        </svg>
+                    </span>
+                    <span>Are you a professional?</span>
+                    <a href="{{ route('register', ['role' => 'resource_person']) }}">
+                        Register as Resource Person
+                    </a>
+                </div>
+            @endif
+
+            <h1 class="login-heading">{{ $heading }}</h1>
+            <p class="login-subtitle">{{ $subtitle }}</p>
 
             <form method="POST" action="{{ route('register') }}" class="login-form">
                 @csrf
+
+                {{-- Hidden role: comes from link / route, keep old() on validation errors --}}
+                <input type="hidden" name="role" value="{{ old('role', $role) }}">
 
                 {{-- FULL NAME --}}
                 <label class="form-label" for="name">Full Name</label>
@@ -316,7 +386,7 @@
                 <label class="form-label" for="password_confirmation" style="margin-top: 8px;">Confirm Password</label>
                 <div class="input-wrapper">
                     <span class="input-icon">
-                        <!-- Lock SVG (same as above) -->
+                        <!-- Lock SVG (same) -->
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
                             <path fill="#6b7280"
                                   d="M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-5 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm-3-9V7a3 3 0 0 1 6 0v2z"/>
@@ -331,28 +401,6 @@
                         required
                     >
                 </div>
-
-                {{-- ROLE --}}
-                <label class="form-label" for="role" style="margin-top: 8px;">I am a:</label>
-                <div class="input-wrapper">
-                    <span class="input-icon">
-                        <!-- Users SVG -->
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                            <path fill="#6b7280"
-                                  d="M16 11a3 3 0 1 0-2.83-4H10.83A3 3 0 1 0 8 11a3 3 0 0 0-.83 5.89A4.99 4.99 0 0 0 12 20a4.99 4.99 0 0 0 4.83-3.11A3 3 0 0 0 16 11z"/>
-                        </svg>
-                    </span>
-                    <select id="role" name="role" class="form-select" required>
-                        <option value="">Select your role...</option>
-                        <option value="patient" {{ old('role') == 'patient' ? 'selected' : '' }}>Patient</option>
-                        <option value="resource_person" {{ old('role') == 'resource_person' ? 'selected' : '' }}>
-                            Resource Person (Professional)
-                        </option>
-                    </select>
-                </div>
-                @error('role')
-                    <div class="error-text">{{ $message }}</div>
-                @enderror
 
                 <button type="submit" class="login-btn">
                     Create Account
