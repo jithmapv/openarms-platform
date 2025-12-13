@@ -147,7 +147,11 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
     // Patient prescriptions
     Route::get('/patient/prescriptions', [\App\Http\Controllers\PatientPrescriptionController::class, 'index'])->name('patient.prescriptions.index');
     Route::get('/patient/prescriptions/{prescription}', [\App\Http\Controllers\PatientPrescriptionController::class, 'show'])->name('patient.prescriptions.show');
-    Route::get('/patient/prescriptions/{prescription}/download', [\App\Http\Controllers\PatientPrescriptionController::class, 'download'])->name('patient.prescriptions.download');
+});
+
+// Prescription download - accessible by both patients and doctors (authorization handled by policy)
+Route::middleware('auth')->group(function () {
+    Route::get('/prescriptions/{prescription}/download', [\App\Http\Controllers\PatientPrescriptionController::class, 'download'])->name('patient.prescriptions.download');
 });
 
 Route::middleware(['auth', 'role:resource_person'])->group(function () {
