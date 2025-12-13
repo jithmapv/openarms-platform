@@ -1,59 +1,395 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MindCare - Mental Health Consultation Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive online mental health consultation platform connecting patients with licensed mental health professionals.
 
-## About Laravel
+## Overview
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+MindCare is a full-featured healthcare consultation platform built with Laravel 12 that enables seamless online mental health services. The system facilitates appointment booking, secure payment processing, video consultations, digital prescriptions, and comprehensive patient-provider communication.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Core Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 🔐 User Management & Authentication
 
-## Learning Laravel
+- **Multi-role System**: Three distinct user roles (Patient, Resource Person/Healthcare Provider, Admin)
+- **Email Verification**: Secure email verification for all new registrations
+- **Password Reset**: Secure password recovery via email
+- **Profile Management**: Comprehensive profile editing for all user types
+- **Account Status Management**: Admin control over user account activation/deactivation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 👥 Patient Features
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+#### Booking & Appointments
 
-## Laravel Sponsors
+- **Search Professionals**: Browse and search mental health professionals by specialty, availability, and ratings
+- **Service Discovery**: View detailed profiles of healthcare providers with qualifications and certifications
+- **Online Booking**: Book appointments with available time slots
+- **Flexible Scheduling**: Reschedule appointments up to 24 hours before the appointment time
+- **Cancellation with Refunds**: Cancel bookings with automatic refund processing based on cancellation policy
+- **Booking History**: View complete history of upcoming and past appointments
+- **Real-time Status Updates**: Track booking status (Pending, Confirmed, Completed, Cancelled, No-Show)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+#### Communication & Engagement
 
-### Premium Partners
+- **In-app Messaging**: Secure messaging with healthcare providers within booking context
+- **Notifications System**: Real-time notifications for booking updates, messages, and reminders
+- **Review System**: Leave reviews and ratings for completed sessions
+- **Review Management**: Edit existing reviews within allowed timeframe
+- **View Provider Reviews**: Read reviews and replies from other patients
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+#### Prescriptions
 
-## Contributing
+- **Digital Prescriptions**: Receive certified digital prescriptions from authorized healthcare providers
+- **Prescription History**: Access complete prescription history
+- **PDF Download**: Download prescription PDFs with QR codes for verification
+- **Prescription Details**: View medication details, dosages, frequency, and duration
+- **Public Verification**: Verify prescription authenticity using verification codes
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 🏥 Resource Person (Healthcare Provider) Features
 
-## Code of Conduct
+#### Profile & Credentials
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Professional Profile**: Manage comprehensive professional profiles
+- **Qualifications Management**: Upload and manage educational qualifications
+- **Certifications**: Add and display professional certifications and licenses
+- **Prescription Authorization**: License verification for prescription-writing privileges
+- **Digital Signature**: Upload and manage digital signatures for prescriptions
+- **Clinic Information**: Add clinic name and license numbers
 
-## Security Vulnerabilities
+#### Service Management
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- **Service Programs**: Create and manage multiple service offerings
+- **Pricing Control**: Set custom pricing for each service
+- **Duration Settings**: Define session durations
+- **Service Categories**: Categorize services (e.g., Individual Therapy, Couple Counseling)
+- **Service Visibility**: Control service availability
 
-## License
+#### Scheduling & Availability
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Availability Slots**: Set recurring weekly availability schedules
+- **Multiple Time Slots**: Configure multiple time slots per day
+- **Exception Management**: Add specific date exceptions (holidays, time off)
+- **Calendar Integration**: Google Calendar sync for appointments
+- **Automatic Blocking**: Automatic calendar blocking for confirmed bookings
+
+#### Appointment Management
+
+- **Booking Dashboard**: View and manage all appointment requests
+- **Status Management**: Update booking status (Confirm, Complete, Mark No-Show)
+- **Patient Information**: Access patient profiles and booking history
+- **Session Notes**: Add private notes to bookings
+- **Google Meet Integration**: Automatic video conference link generation
+- **Calendar Events**: Automatic Google Calendar event creation and updates
+
+#### Prescription System
+
+- **Create Prescriptions**: Issue digital prescriptions for completed sessions
+- **Medication Management**: Add multiple medications with detailed instructions
+- **Diagnosis Recording**: Document diagnosis and treatment notes
+- **Follow-up Instructions**: Provide follow-up care instructions
+- **Expiration Dates**: Set prescription expiration dates
+- **Prescription Revocation**: Revoke prescriptions when necessary
+- **PDF Generation**: Automatic PDF generation with digital signature and QR codes
+- **Prescription History**: View all issued prescriptions
+
+#### Reviews & Feedback
+
+- **Review Dashboard**: View all patient reviews
+- **Reply to Reviews**: Respond to patient feedback
+- **Rating Analytics**: Monitor average ratings and review trends
+
+#### Financial Management
+
+- **Earnings Dashboard**: Track total earnings and completed sessions
+- **Payment History**: View detailed payment transactions
+- **Commission Transparency**: View platform commission breakdown
+- **Payout Tracking**: Monitor payout schedules and history
+
+### 🔧 Admin Features
+
+#### User Management
+
+- **User Directory**: View and manage all users (patients, providers, admins)
+- **User Details**: Access comprehensive user profiles and activity
+- **Account Control**: Activate/deactivate user accounts
+- **Role Management**: Manage user roles and permissions
+
+#### Verification System
+
+- **Provider Verification Queue**: Review and approve resource person registrations
+- **Document Review**: Examine submitted qualifications and certifications
+- **Approval/Rejection**: Approve or reject provider applications with feedback
+- **Verification Status Tracking**: Monitor verification statuses
+
+#### Booking Oversight
+
+- **All Bookings View**: Monitor all platform bookings
+- **Booking Details**: Access complete booking information
+- **Status Monitoring**: Track booking statuses and issues
+- **Intervention Capability**: Handle booking disputes
+
+#### Payment Management
+
+- **Payment Dashboard**: Monitor all payment transactions
+- **Payment Status Tracking**: View payment statuses and failures
+- **Refund Management**: Process and track refunds
+- **Commission Reports**: View platform commission earnings
+- **Financial Analytics**: Analyze revenue and transaction trends
+
+#### Review Moderation
+
+- **Review Queue**: Monitor all user reviews
+- **Content Moderation**: Review flagged or reported content
+- **Publish/Hide**: Control review visibility
+- **Delete Reviews**: Remove inappropriate content
+- **Reply Management**: Moderate replies to reviews
+
+#### Reports & Moderation
+
+- **Report Dashboard**: View and manage user reports
+- **Report Categories**: Handle different types of reports (User, Service, Content)
+- **Investigation Tools**: Access reported content and user history
+- **Resolution Tracking**: Mark reports as resolved or dismissed
+- **Action History**: Track moderation actions taken
+
+#### Platform Feedback
+
+- **Feedback Dashboard**: View user feedback and suggestions
+- **Category Filtering**: Filter by feedback type (Bug, Feature Request, Improvement, Complaint, Other)
+- **Status Management**: Mark feedback as pending, in review, or resolved
+- **Priority Setting**: Prioritize feedback items
+- **Response System**: Respond to user feedback
+
+#### Platform Settings
+
+- **System Configuration**: Manage platform-wide settings
+- **Commission Rates**: Configure platform commission percentages
+- **Cancellation Policy**: Set cancellation and refund rules
+- **Email Templates**: Customize notification email templates
+- **Feature Toggles**: Enable/disable platform features
+
+#### Analytics & Reports
+
+- **Platform Analytics**: View comprehensive platform statistics
+- **User Metrics**: Track user registration and activity
+- **Booking Analytics**: Monitor booking trends and completion rates
+- **Revenue Reports**: Analyze financial performance
+- **Provider Performance**: Track provider ratings and activity
+
+### 💳 Payment Processing
+
+- **Stripe Integration**: Secure payment processing via Stripe
+- **Payment Intent API**: PCI-compliant payment handling
+- **Automatic Commission**: Automatic platform commission calculation (configurable %)
+- **Refund Processing**: Automated refund handling for cancellations
+- **Payment History**: Complete transaction history for users
+- **Payment Notifications**: Email notifications for payment events
+- **Webhook Handling**: Secure Stripe webhook processing
+- **Failed Payment Handling**: Automatic retry and notification for failed payments
+
+### 📅 Calendar & Scheduling
+
+- **Google Calendar Integration**: Two-way sync with Google Calendar
+- **OAuth Authentication**: Secure Google account connection
+- **Automatic Event Creation**: Calendar events created for confirmed bookings
+- **Event Updates**: Automatic updates when bookings are rescheduled
+- **Event Deletion**: Automatic cleanup when bookings are cancelled
+- **Google Meet Links**: Automatic video conference link generation
+- **Calendar Sync**: Real-time synchronization with Google Calendar
+
+### 💊 Prescription System
+
+#### For Healthcare Providers
+
+- **Authorization Control**: Only authorized providers can prescribe
+- **Digital Signatures**: Certified prescriptions with digital signatures
+- **Medication Management**: Add multiple medications per prescription
+- **Dosage Instructions**: Detailed dosage, frequency, and duration
+- **Diagnosis Documentation**: Record diagnosis and treatment notes
+- **Follow-up Instructions**: Provide aftercare instructions
+- **Expiration Management**: Set and track prescription expiration dates
+- **Revocation Capability**: Revoke prescriptions when necessary
+
+#### For Patients
+
+- **Prescription Access**: View all prescriptions from dashboard
+- **PDF Download**: Download prescription PDFs with security features
+- **Prescription Details**: Complete medication and dosage information
+- **Doctor Information**: License number, clinic name, and signature
+- **Verification Code**: Unique code for public verification
+
+#### Security & Verification
+
+- **Unique Prescription Codes**: Auto-generated prescription codes (e.g., MC-2025-000123)
+- **QR Code Generation**: QR codes on PDF for quick verification
+- **Public Verification Portal**: Anyone can verify prescription authenticity
+- **Verification Status**: Shows valid, expired, or revoked status
+- **Tamper Detection**: Verification system detects unauthorized changes
+- **License Validation**: Doctor license information displayed
+
+### 📧 Notification System
+
+- **Email Notifications**: Automated email notifications for key events
+- **In-app Notifications**: Real-time in-app notification center
+
+- **Notification Types**:
+  - Booking confirmations
+  - Booking reminders
+  - Rescheduling notifications
+  - Cancellation alerts
+  - Payment confirmations
+  - Prescription ready notifications
+  - Review reminders
+  - Message alerts
+
+- **Mark as Read**: Mark individual or all notifications as read
+- **Notification History**: Access complete notification history
+
+### ⭐ Review & Rating System
+
+- **5-Star Ratings**: Standard star rating system
+- **Written Reviews**: Detailed written feedback
+- **Review Timing**: Reviews available after session completion
+- **Review Editing**: Edit reviews within specified timeframe
+- **Provider Responses**: Providers can reply to reviews
+- **Review Moderation**: Admin approval and moderation
+- **Review Display**: Public display on provider profiles
+- **Rating Calculation**: Automatic average rating calculation
+- **Review Reminders**: Automated reminders to leave reviews
+
+### 🔔 Event System
+
+- **Booking Events**: BookingCompleted event for triggering follow-up actions
+- **Event Listeners**: SendReviewReminder listener for automated review requests
+- **Observer Pattern**: BookingObserver for Google Calendar integration
+- **Queue Support**: Background job processing for long-running tasks
+
+### 🛡️ Security Features
+
+- **CSRF Protection**: Laravel CSRF protection on all forms
+- **Policy Authorization**: Comprehensive policy-based authorization
+- **Middleware Protection**: Role-based middleware for route protection
+- **Secure File Storage**: Encrypted storage for sensitive documents
+- **API Rate Limiting**: Throttling on sensitive endpoints
+- **Webhook Verification**: Stripe webhook signature verification
+- **SQL Injection Prevention**: Eloquent ORM protection
+- **XSS Protection**: Blade template escaping
+
+## Technical Stack
+
+### Backend
+
+- **Framework**: Laravel 12.x (PHP 8.2+)
+- **Database**: MySQL/PostgreSQL
+- **Authentication**: Laravel built-in authentication
+- **Queue**: Database/Redis queue driver
+- **Cache**: Redis/File cache driver
+- **Storage**: Local/S3 file storage
+
+### Frontend
+
+- **CSS Framework**: Tailwind CSS 4.0
+- **JavaScript**: Vanilla JS with Axios
+- **Build Tool**: Vite 7.0
+- **Icons**: Inline SVGs
+
+### Third-party Integrations
+
+- **Payment Processing**: Stripe API
+- **Calendar Sync**: Google Calendar API
+- **PDF Generation**: DomPDF (barryvdh/laravel-dompdf)
+- **Email Service**: Mailtrap (development) / SMTP (production)
+- **Video Conferencing**: Google Meet
+
+### Development Tools
+
+- **Package Manager**: Composer 2.x
+- **Asset Bundler**: npm
+- **Code Quality**: Laravel Pint
+- **Testing**: PHPUnit 11.x
+- **Debugging**: Laravel Pail
+
+## System Architecture
+
+### Database Models
+
+- **User**: Base user model with multi-role support
+- **PatientProfile**: Extended patient information
+- **ResourcePersonProfile**: Healthcare provider details and credentials
+- **ServiceProgram**: Service offerings
+- **AvailabilitySlot**: Provider availability schedules
+- **AvailabilityException**: Date-specific exceptions
+- **Booking**: Appointment bookings
+- **BookingReschedule**: Rescheduling history
+- **Payment**: Payment transactions
+- **Prescription**: Digital prescriptions
+- **PrescriptionItem**: Prescription medications
+- **Review**: Session reviews
+- **ReviewReply**: Provider replies to reviews
+- **Message**: In-app messaging
+- **Notification**: User notifications
+- **CalendarEvent**: Google Calendar sync
+- **GoogleAccount**: Google OAuth tokens
+- **Certificate**: Provider certifications
+- **Qualification**: Provider qualifications
+- **Report**: User-generated reports
+- **PlatformFeedback**: User feedback
+- **PlatformSetting**: System configuration
+
+### Key Enums
+
+- **UserRole**: Patient, Resource Person, Admin
+- **BookingStatus**: Pending, Confirmed, Completed, Cancelled, No-Show
+- **VerificationStatus**: Pending, Approved, Rejected
+- **ReviewStatus**: Pending, Published, Hidden
+- **FeedbackCategory**: Bug, Feature Request, Improvement, Complaint, Other
+- **FeedbackStatus**: Pending, In Review, Resolved
+- **DeliveryMode**: Pickup, Home Delivery
+
+### Background Jobs
+
+- **GenerateGoogleMeetLink**: Creates Google Meet links for confirmed bookings
+- **GeneratePrescriptionPdf**: Generates PDF documents for prescriptions
+
+### Scheduled Commands
+
+- **prescriptions:expire**: Daily check for expired prescriptions
+
+## Installation
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd consultancy
+
+# Install PHP dependencies
+composer install
+
+# Install JavaScript dependencies
+npm install
+
+# Create environment file
+cp .env.example .env
+
+# Generate application key
+php artisan key:generate
+
+# Configure database in .env file
+
+# Run migrations
+php artisan migrate
+
+# Create storage link
+php artisan storage:link
+
+# Set up queue tables (if using database driver)
+php artisan queue:table
+php artisan migrate
+
+# Build frontend assets
+npm run build
+
+# Start development server
+php artisan serve
+
+# Start queue worker (separate terminal)
+php artisan queue:work
