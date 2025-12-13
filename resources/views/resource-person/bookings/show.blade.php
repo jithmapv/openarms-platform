@@ -129,6 +129,58 @@
     </div>
     @endif
 
+    <!-- Prescription Section -->
+    @if($booking->status->value === 'completed')
+    <div class="card" style="margin-bottom: 24px;">
+        <h2 style="font-size: 20px; font-weight: bold; color: #111827; margin-bottom: 16px;">Prescription</h2>
+
+        @if($booking->prescription)
+            <div style="background: #f0fdf4; border: 1px solid #10b981; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+                <div style="display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <p style="font-size: 14px; color: #065f46; margin: 0 0 8px 0;">
+                            ✓ Prescription has been created
+                        </p>
+                        <p style="font-size: 13px; color: #059669; margin: 0;">
+                            <strong>Code:</strong> {{ $booking->prescription->prescription_code }}
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <a href="{{ route('resource-person.prescriptions.show', $booking->prescription) }}"
+                           class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">
+                            View Prescription
+                        </a>
+                        @if($booking->prescription->pdf_path)
+                            <a href="{{ route('patient.prescriptions.download', $booking->prescription) }}"
+                               class="btn btn-secondary" style="padding: 8px 16px; font-size: 14px;">
+                                📥 Download PDF
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @else
+            @if(auth()->user()->resourcePersonProfile?->can_prescribe)
+                <div style="background: #eff6ff; border: 1px solid #3b82f6; border-radius: 8px; padding: 16px;">
+                    <p style="color: #1e40af; margin: 0 0 16px 0;">
+                        This session is completed. You can now create a prescription for the patient if needed.
+                    </p>
+                    <a href="{{ route('resource-person.prescriptions.create', $booking) }}"
+                       class="btn btn-primary" style="padding: 10px 20px;">
+                        📝 Create Prescription
+                    </a>
+                </div>
+            @else
+                <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 16px;">
+                    <p style="color: #92400e; margin: 0;">
+                        ⚠️ You do not have permission to create prescriptions. Contact an administrator if you need this capability.
+                    </p>
+                </div>
+            @endif
+        @endif
+    </div>
+    @endif
+
     <!-- Payment Information -->
     @if($booking->payment)
     <div class="card" style="margin-bottom: 24px;">
