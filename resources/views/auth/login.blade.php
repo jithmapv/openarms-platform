@@ -75,9 +75,10 @@
 
     .login-subtitle {
         font-size: 14px;
-        color: #6b7280;
+        color: #000000;
         margin-bottom: 28px;
         text-align: center;
+        font-weight: 500;
     }
 
     .login-form {
