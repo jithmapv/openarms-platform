@@ -1,10 +1,10 @@
-# MindCare - Mental Health Consultation Platform
+# OpenArms - Mental Health Consultation Platform
 
 A comprehensive online mental health consultation platform connecting patients with licensed mental health professionals.
 
 ## Overview
 
-MindCare is a full-featured healthcare consultation platform built with Laravel 12 that enables seamless online mental health services. The system facilitates appointment booking, secure payment processing, video consultations, digital prescriptions, and comprehensive patient-provider communication.
+OpenArms is a full-featured healthcare consultation platform built with Laravel 12 that enables seamless online mental health services. The system facilitates appointment booking, secure payment processing, video consultations, digital prescriptions, and comprehensive patient-provider communication.
 
 ## Core Features
 
