@@ -96,6 +96,11 @@ class Booking extends Model
         return $this->hasMany(BookingReschedule::class);
     }
 
+    public function prescription(): HasOne
+    {
+        return $this->hasOne(Prescription::class);
+    }
+
     public function confirm(): void
     {
         $this->update(['status' => BookingStatus::CONFIRMED]);

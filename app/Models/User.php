@@ -158,4 +158,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(PlatformFeedback::class);
     }
+
+    /**
+     * Get prescriptions where this user is the patient
+     */
+    public function prescriptionsAsPatient()
+    {
+        return $this->hasMany(Prescription::class, 'patient_id');
+    }
+
+    /**
+     * Get prescriptions created by this user as a doctor
+     */
+    public function prescriptionsAsDoctor()
+    {
+        return $this->hasMany(Prescription::class, 'resource_person_id');
+    }
 }

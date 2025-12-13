@@ -1,7 +1,7 @@
 <nav>
     <div class="container">
         <div>
-            <a href="{{ route('home') }}" class="logo">{{ config('app.name', 'Consultancy Platform') }}</a>
+            <a href="{{ route('home') }}" class="logo">{{ config('app.name', 'OpenArms') }}</a>
         </div>
         <div style="display: flex; align-items: center; gap: 20px;">
             @auth

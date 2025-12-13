@@ -28,6 +28,10 @@ class ResourcePersonProfile extends Model
         'google_access_token',
         'google_refresh_token',
         'google_token_expires_at',
+        'can_prescribe',
+        'license_number',
+        'clinic_name',
+        'signature_path',
     ];
 
     protected $casts = [
@@ -66,6 +70,11 @@ class ResourcePersonProfile extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class, 'resource_person_id', 'user_id');
+    }
+
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class, 'resource_person_id', 'user_id');
     }
 
     public function isVerified(): bool

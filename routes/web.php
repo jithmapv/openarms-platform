@@ -39,6 +39,10 @@ Route::get('/up', function () {
     return response()->json(['status' => 'ok', 'timestamp' => now()]);
 })->name('health-check');
 
+// Prescription verification (public)
+Route::get('/prescriptions/verify/{code}', [\App\Http\Controllers\PrescriptionVerificationController::class, 'verify'])->name('prescriptions.verify');
+Route::post('/prescriptions/verify', [\App\Http\Controllers\PrescriptionVerificationController::class, 'verifyByCode'])->name('prescriptions.verify.byCode');
+
 // Legal & Safety Pages
 Route::get('/terms', function () {
     return view('legal.terms');
@@ -139,6 +143,11 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
     // Patient messages
     Route::get('/patient/bookings/{booking}/messages', [\App\Http\Controllers\Patient\MessageController::class, 'index'])->name('patient.messages.index');
     Route::post('/patient/bookings/{booking}/messages', [\App\Http\Controllers\Patient\MessageController::class, 'store'])->name('patient.messages.store');
+
+    // Patient prescriptions
+    Route::get('/patient/prescriptions', [\App\Http\Controllers\PatientPrescriptionController::class, 'index'])->name('patient.prescriptions.index');
+    Route::get('/patient/prescriptions/{prescription}', [\App\Http\Controllers\PatientPrescriptionController::class, 'show'])->name('patient.prescriptions.show');
+    Route::get('/patient/prescriptions/{prescription}/download', [\App\Http\Controllers\PatientPrescriptionController::class, 'download'])->name('patient.prescriptions.download');
 });
 
 Route::middleware(['auth', 'role:resource_person'])->group(function () {
@@ -190,6 +199,13 @@ Route::middleware(['auth', 'role:resource_person'])->group(function () {
     // Resource Person reviews
     Route::get('/resource-person/reviews', [\App\Http\Controllers\ResourcePerson\ReviewController::class, 'index'])->name('resource-person.reviews.index');
     Route::post('/resource-person/reviews/{review}/reply', [\App\Http\Controllers\ResourcePerson\ReviewController::class, 'reply'])->name('resource-person.reviews.reply');
+
+    // Resource Person prescriptions
+    Route::get('/resource-person/prescriptions', [\App\Http\Controllers\ResourcePersonPrescriptionController::class, 'index'])->name('resource-person.prescriptions.index');
+    Route::get('/resource-person/bookings/{booking}/prescription/create', [\App\Http\Controllers\ResourcePersonPrescriptionController::class, 'create'])->name('resource-person.prescriptions.create');
+    Route::post('/resource-person/bookings/{booking}/prescription', [\App\Http\Controllers\ResourcePersonPrescriptionController::class, 'store'])->name('resource-person.prescriptions.store');
+    Route::get('/resource-person/prescriptions/{prescription}', [\App\Http\Controllers\ResourcePersonPrescriptionController::class, 'show'])->name('resource-person.prescriptions.show');
+    Route::patch('/resource-person/prescriptions/{prescription}/revoke', [\App\Http\Controllers\ResourcePersonPrescriptionController::class, 'revoke'])->name('resource-person.prescriptions.revoke');
 });
 
 
