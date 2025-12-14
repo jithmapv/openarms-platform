@@ -19,11 +19,15 @@
     @if($prescriptions->count() > 0)
         <div style="display: grid; gap: 20px;">
             @foreach($prescriptions as $prescription)
-                <div class="card" style="border-left: 4px solid
-                    @if($prescription->status === 'issued') var(--primary)
-                    @elseif($prescription->status === 'revoked') #ef4444
-                    @else #f59e0b @endif
-                ">
+                @php
+                    $prescriptionStatus = $prescription->status;
+                    $borderColor = match ($prescriptionStatus) {
+                        'issued' => 'var(--primary)',
+                        'revoked' => '#ef4444',
+                        default => '#f59e0b',
+                    };
+                @endphp
+                <div class="card" style="border-left: 4px solid {{ $borderColor }}">
                     <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;">
                         <div>
                             <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">

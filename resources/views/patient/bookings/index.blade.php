@@ -17,11 +17,15 @@
         @if($upcomingBookings->count() > 0)
             <div style="display: grid; gap: 20px;">
                 @foreach($upcomingBookings as $booking)
-                    <div class="card" style="border-left: 4px solid
-                        @if($booking->status->value === 'confirmed') var(--primary)
-                        @elseif($booking->status->value === 'pending') #f59e0b
-                        @else #718096 @endif
-                    ">
+                    @php
+                        $status = $booking->status->value;
+                        $borderColor = match ($status) {
+                            'confirmed' => 'var(--primary)',
+                            'pending' => '#f59e0b',
+                            default => '#718096',
+                        };
+                    @endphp
+                    <div class="card" style="border-left: 4px solid {{ $borderColor }}">
                         <div style="display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start;">
                             <div>
                                 <h3 style="margin: 0 0 10px 0; color: #2d3748; font-size: 18px;">
