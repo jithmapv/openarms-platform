@@ -154,6 +154,29 @@ Route::middleware('auth')->group(function () {
     Route::get('/prescriptions/{prescription}/download', [\App\Http\Controllers\PatientPrescriptionController::class, 'download'])->name('patient.prescriptions.download');
 });
 
+// User reports (authenticated users - patients, resource persons)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/create', [\App\Http\Controllers\ReportController::class, 'create'])->name('reports.create');
+    Route::post('/reports', [\App\Http\Controllers\ReportController::class, 'store'])->name('reports.store');
+    Route::get('/reports/{report}', [\App\Http\Controllers\ReportController::class, 'show'])->name('reports.show');
+});
+
+// User reports (authenticated users - patients, resource persons)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/reports', [\App\Http\Controllers\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/create', [\App\Http\Controllers\ReportController::class, 'create'])->name('reports.create');
+    Route::post('/reports', [\App\Http\Controllers\ReportController::class, 'store'])->name('reports.store');
+    Route::get('/reports/{report}', [\App\Http\Controllers\ReportController::class, 'show'])->name('reports.show');
+});
+
+// Platform feedback (authenticated users)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/feedback', [\App\Http\Controllers\FeedbackController::class, 'index'])->name('feedback.index');
+    Route::get('/feedback/create', [\App\Http\Controllers\FeedbackController::class, 'create'])->name('feedback.create');
+    Route::post('/feedback', [\App\Http\Controllers\FeedbackController::class, 'store'])->name('feedback.store');
+});
+
 Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::get('/resource-person/dashboard', [DashboardController::class, 'resourcePersonDashboard'])->name('resource-person.dashboard');
     Route::get('/resource-person/profile/edit', [ProfileController::class, 'edit'])->name('resource-person.profile.edit');

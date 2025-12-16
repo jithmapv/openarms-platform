@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Report extends Model
 {
@@ -13,6 +14,8 @@ class Report extends Model
         'report_type',
         'description',
         'booking_id',
+        'target_type',
+        'target_id',
         'status',
         'assigned_to',
         'resolution_notes',
@@ -46,6 +49,11 @@ class Report extends Model
     public function assignedTo(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
+    }
+
+    public function target(): MorphTo
+    {
+        return $this->morphTo();
     }
 
     public function assign(User $admin): void

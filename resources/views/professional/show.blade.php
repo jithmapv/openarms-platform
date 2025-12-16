@@ -21,9 +21,20 @@
                         </div>
                     </div>
                     <div style="flex: 1;">
-                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px;">
-                            <h1 style="font-size: 28px; font-weight: bold; color: #111827; margin: 0;">{{ $profile->user->name }}</h1>
-                            <span class="badge badge-green">✓ Verified</span>
+                        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 8px;">
+                            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                <h1 style="font-size: 28px; font-weight: bold; color: #111827; margin: 0;">{{ $profile->user->name }}</h1>
+                                <span class="badge badge-green">✓ Verified</span>
+                            </div>
+                            @auth
+                                <x-report-button
+                                    :targetType="'App\\Models\\User'"
+                                    :targetId="$profile->user_id"
+                                    :reportedUserId="$profile->user_id"
+                                    buttonText="Report Profile"
+                                    buttonClass="text-sm text-red-600 hover:text-red-800"
+                                />
+                            @endauth
                         </div>
 
                         @if($profile->professional_title)
@@ -145,7 +156,18 @@
                                 <p style="font-weight: 600; color: #111827; margin-bottom: 8px;">{{ $review->patient->name }}</p>
                                 <x-rating-stars :rating="$review->rating" :size="4" />
                             </div>
-                            <span style="font-size: 13px; color: #9ca3af;">{{ $review->created_at->diffForHumans() }}</span>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <span style="font-size: 13px; color: #9ca3af;">{{ $review->created_at->diffForHumans() }}</span>
+                                @auth
+                                    <x-report-button
+                                        :targetType="'App\\Models\\Review'"
+                                        :targetId="$review->id"
+                                        :reportedUserId="$review->patient_id"
+                                        buttonText="Report"
+                                        buttonClass="text-xs text-red-600 hover:text-red-800"
+                                    />
+                                @endauth
+                            </div>
                         </div>
                         @if($review->comment)
                             <p style="color: #374151; line-height: 1.6; margin-bottom: 16px;">{{ $review->comment }}</p>
