@@ -9,7 +9,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ResourcePerson\ProfileController;
 use App\Http\Controllers\ResourcePerson\ServiceController;
 use App\Http\Controllers\ResourcePerson\AvailabilityController;
-use App\Http\Controllers\ResourcePerson\BookingController;
+use App\Http\Controllers\ResourcePerson\BookingController as ResourcePersonBookingController;
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ResourcePerson\GoogleCalendarController;
 use App\Http\Controllers\ResourcePerson\CertificateController;
 use App\Http\Controllers\ResourcePerson\AvailabilityExceptionController;
@@ -115,8 +116,8 @@ Route::post('/payment/webhook', [PaymentController::class, 'webhook'])
 
 // Booking routes (requires auth)
 Route::middleware('auth')->group(function () {
-    Route::get('/book/{service}', [BookingController::class, 'create'])->name('booking.create');
-    Route::post('/book', [BookingController::class, 'store'])->name('booking.store');
+    Route::get('/book/{serviceProgram}', [BookingController::class, 'create'])->name('booking.create');
+    Route::post('/book/{serviceProgram}', [BookingController::class, 'store'])->name('booking.store');
     Route::get('/checkout/{booking}', [BookingController::class, 'checkout'])->name('booking.checkout');
 
     // Payment routes
@@ -243,9 +244,9 @@ Route::middleware(['auth', 'role:resource_person'])->group(function () {
     Route::delete('/resource-person/availability/{slot}', [AvailabilityController::class, 'destroy'])->name('resource-person.availability.destroy');
 
     // Resource Person bookings
-    Route::get('/resource-person/bookings', [BookingController::class, 'index'])->name('resource-person.bookings.index');
-    Route::get('/resource-person/bookings/{booking}', [BookingController::class, 'show'])->name('resource-person.bookings.show');
-    Route::patch('/resource-person/bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('resource-person.bookings.updateStatus');
+    Route::get('/resource-person/bookings', [ResourcePersonBookingController::class, 'index'])->name('resource-person.bookings.index');
+    Route::get('/resource-person/bookings/{booking}', [ResourcePersonBookingController::class, 'show'])->name('resource-person.bookings.show');
+    Route::patch('/resource-person/bookings/{booking}/status', [ResourcePersonBookingController::class, 'updateStatus'])->name('resource-person.bookings.updateStatus');
 
     // Resource Person reviews
     Route::get('/resource-person/reviews', [ResourcePersonReviewController::class, 'index'])->name('resource-person.reviews.index');
