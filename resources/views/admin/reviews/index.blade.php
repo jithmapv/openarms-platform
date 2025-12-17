@@ -1,161 +1,275 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Admin - Review Moderation')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-3xl font-bold text-gray-900 mb-6">Review Moderation</h1>
+@php
+    $oaPrimary = '#3FC787';
 
-    <!-- Stats -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-yellow-50 rounded-lg p-6">
-            <div class="text-3xl font-bold text-yellow-900">{{ $pendingCount }}</div>
-            <div class="text-sm text-yellow-700">Pending Reviews</div>
-        </div>
-        <div class="bg-green-50 rounded-lg p-6">
-            <div class="text-3xl font-bold text-green-900">{{ $publishedCount }}</div>
-            <div class="text-sm text-green-700">Published Reviews</div>
-        </div>
-        <div class="bg-gray-50 rounded-lg p-6">
-            <div class="text-3xl font-bold text-gray-900">{{ $hiddenCount }}</div>
-            <div class="text-sm text-gray-700">Hidden Reviews</div>
+    $statusBadges = [
+        'pending'   => 'bg-yellow-100 text-yellow-800 ring-1 ring-yellow-200',
+        'published' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200',
+        'hidden'    => 'bg-gray-100 text-gray-800 ring-1 ring-gray-200',
+    ];
+
+    $statusKey = request('status');
+@endphp
+
+{{-- Header --}}
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Moderation</p>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-semibold text-gray-900">Review Moderation</h1>
+        <p class="mt-1 text-sm text-gray-500">Publish, hide, and respond to reviews in a professional way.</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+        @if(request()->has('status') && request('status') !== null && request('status') !== '')
+            <a href="{{ route('admin.reviews.index') }}"
+               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                Clear filter
+            </a>
+        @endif
+
+        <span class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
+            <span class="inline-block h-2 w-2 rounded-full" style="background-color: {{ $oaPrimary }};"></span>
+            Total: {{ $reviews->total() }}
+        </span>
+    </div>
+</div>
+
+{{-- Stats --}}
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+    <div class="rounded-2xl border border-yellow-200 bg-yellow-50 shadow-sm">
+        <div class="p-5">
+            <p class="text-xs font-semibold tracking-wider text-yellow-700 uppercase">Pending</p>
+            <p class="mt-2 text-3xl font-semibold text-yellow-900">{{ $pendingCount }}</p>
+            <p class="mt-1 text-sm text-yellow-800/80">Needs moderation</p>
         </div>
     </div>
 
-    <!-- Filters -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-        <form method="GET" class="flex gap-4">
-            <select name="status" class="px-4 py-2 border border-gray-300 rounded-lg" onchange="this.form.submit()">
-                <option value="">All Reviews</option>
-                <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                <option value="published" {{ request('status') == 'published' ? 'selected' : '' }}>Published</option>
-                <option value="hidden" {{ request('status') == 'hidden' ? 'selected' : '' }}>Hidden</option>
-            </select>
+    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 shadow-sm">
+        <div class="p-5">
+            <p class="text-xs font-semibold tracking-wider text-emerald-700 uppercase">Published</p>
+            <p class="mt-2 text-3xl font-semibold text-emerald-900">{{ $publishedCount }}</p>
+            <p class="mt-1 text-sm text-emerald-800/80">Visible to users</p>
+        </div>
+    </div>
+
+    <div class="rounded-2xl border border-gray-200 bg-gray-50 shadow-sm">
+        <div class="p-5">
+            <p class="text-xs font-semibold tracking-wider text-gray-600 uppercase">Hidden</p>
+            <p class="mt-2 text-3xl font-semibold text-gray-900">{{ $hiddenCount }}</p>
+            <p class="mt-1 text-sm text-gray-600">Removed from public view</p>
+        </div>
+    </div>
+</div>
+
+{{-- Filters --}}
+<div class="rounded-2xl border border-gray-200 bg-white shadow-sm mb-6">
+    <div class="border-b border-gray-200 px-5 py-4">
+        <h3 class="text-base font-semibold text-gray-900">Filters</h3>
+        <p class="mt-1 text-sm text-gray-500">Filter reviews by moderation status.</p>
+    </div>
+
+    <div class="p-5">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+            <div class="md:col-span-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                <select name="status"
+                        class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900
+                               focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                        onchange="this.form.submit()">
+                    <option value="">All Reviews</option>
+                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="published" {{ request('status') === 'published' ? 'selected' : '' }}>Published</option>
+                    <option value="hidden" {{ request('status') === 'hidden' ? 'selected' : '' }}>Hidden</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-8 flex items-center justify-end gap-2">
+                @if(request()->has('status') && request('status') !== null && request('status') !== '')
+                    <a href="{{ route('admin.reviews.index') }}"
+                       class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Clear
+                    </a>
+                @endif
+            </div>
         </form>
     </div>
+</div>
 
-    <!-- Reviews List -->
-    <div class="space-y-4">
-        @forelse($reviews as $review)
-            <div class="bg-white rounded-lg shadow-sm p-6">
-                <div class="flex justify-between items-start mb-4">
-                    <div>
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="text-yellow-400">
-                                @for($i = 1; $i <= 5; $i++)
-                                    @if($i <= $review->rating)
-                                        ★
-                                    @else
-                                        ☆
-                                    @endif
-                                @endfor
-                            </div>
-                            <span class="text-sm text-gray-500">({{ $review->rating }}/5)</span>
+{{-- Review list --}}
+<div class="space-y-5">
+    @forelse($reviews as $review)
+        @php
+            $badge = $statusBadges[$review->status] ?? 'bg-gray-100 text-gray-800 ring-1 ring-gray-200';
+        @endphp
+
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            {{-- Card header --}}
+            <div class="px-5 py-4 border-b border-gray-200 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        {{-- Rating (stars) --}}
+                        <div class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                            <span class="text-amber-700">★</span>
+                            <span>{{ $review->rating }}/5</span>
                         </div>
-                        <p class="text-sm text-gray-600">
-                            By <strong>{{ $review->patient->name }}</strong> for <strong>{{ $review->resourcePerson->name }}</strong>
-                        </p>
-                        <p class="text-xs text-gray-500">{{ $review->created_at->diffForHumans() }}</p>
+
+                        {{-- Status badge --}}
+                        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $badge }}">
+                            {{ ucfirst($review->status) }}
+                        </span>
+
+                        <span class="text-xs text-gray-400">•</span>
+                        <span class="text-xs text-gray-500">
+                            {{ $review->created_at->diffForHumans() }}
+                        </span>
                     </div>
-                    <span @class([
-                        'px-3 py-1 text-xs font-medium rounded-full',
-                        'bg-yellow-100 text-yellow-800' => $review->status === 'pending',
-                        'bg-green-100 text-green-800' => $review->status === 'published',
-                        'bg-gray-100 text-gray-800' => $review->status === 'hidden',
-                    ])>
-                        {{ ucfirst($review->status) }}
-                    </span>
+
+                    <p class="mt-2 text-sm text-gray-700">
+                        By <span class="font-semibold text-gray-900">{{ $review->patient->name }}</span>
+                        <span class="text-gray-300 px-2">→</span>
+                        Professional: <span class="font-semibold text-gray-900">{{ $review->resourcePerson->name }}</span>
+                    </p>
                 </div>
 
-                @if($review->comment)
-                    <div class="mb-4 p-4 bg-gray-50 rounded-lg">
-                        <p class="text-gray-700">{{ $review->comment }}</p>
-                    </div>
-                @endif
-
-                <!-- Replies Section -->
-                @if($review->replies && $review->replies->isNotEmpty())
-                    <div class="ml-8 space-y-3 mb-4">
-                        @foreach($review->replies as $reply)
-                            <div class="p-4 bg-blue-50 rounded-lg border-l-4 border-blue-400">
-                                <div class="flex justify-between items-start mb-2">
-                                    <div>
-                                        <p class="text-sm font-semibold text-gray-900">
-                                            {{ $reply->user->name }}
-                                            @if($reply->user->role->value === 'admin')
-                                                <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded">Admin</span>
-                                            @elseif($reply->user->role->value === 'resource_person')
-                                                <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">Provider</span>
-                                            @endif
-                                        </p>
-                                        <p class="text-xs text-gray-500">{{ $reply->created_at->diffForHumans() }}</p>
-                                    </div>
-                                    <form method="POST" action="{{ route('admin.review-replies.destroy', $reply) }}" onsubmit="return confirm('Delete this reply?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="text-red-600 hover:text-red-800 text-xs">Delete</button>
-                                    </form>
-                                </div>
-                                <p class="text-gray-700">{{ $reply->reply }}</p>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-
-                <!-- Admin Reply Form -->
-                <div class="ml-8 mb-4">
-                    <form action="{{ route('admin.review-replies.store', $review) }}" method="POST">
-                        @csrf
-                        <div class="mb-2">
-                            <label for="reply-{{ $review->id }}" class="block text-sm font-medium text-gray-700 mb-1">
-                                Add admin reply
-                            </label>
-                            <textarea
-                                name="reply"
-                                id="reply-{{ $review->id }}"
-                                rows="2"
-                                maxlength="1000"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
-                                placeholder="Add a professional response..."
-                            ></textarea>
-                        </div>
-                        <button
-                            type="submit"
-                            class="px-3 py-1.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-xs font-medium"
-                        >
-                            Post Admin Reply
-                        </button>
-                    </form>
-                </div>
-
-                <div class="flex gap-3">
+                {{-- Primary actions --}}
+                <div class="flex flex-wrap gap-2">
                     @if($review->status !== 'published')
                         <form method="POST" action="{{ route('admin.reviews.publish', $review) }}">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm">
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                    style="background-color: {{ $oaPrimary }};"
+                                    onmouseover="this.style.filter='brightness(0.95)'"
+                                    onmouseout="this.style.filter='none'">
                                 Publish
                             </button>
                         </form>
                     @endif
+
                     @if($review->status !== 'hidden')
                         <form method="POST" action="{{ route('admin.reviews.hide', $review) }}">
                             @csrf
                             @method('PATCH')
-                            <button type="submit" class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 text-sm">
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                    style="background-color: #6b7280;"
+                                    onmouseover="this.style.filter='brightness(0.95)'"
+                                    onmouseout="this.style.filter='none'">
                                 Hide
                             </button>
                         </form>
                     @endif
                 </div>
             </div>
-        @empty
-            <div class="bg-white rounded-lg shadow-sm p-12 text-center text-gray-500">
-                No reviews found.
-            </div>
-        @endforelse
-    </div>
 
-    <div class="mt-6">
-        {{ $reviews->links() }}
-    </div>
+            {{-- Comment --}}
+            <div class="p-5">
+                @if($review->comment)
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Comment</p>
+                        <p class="text-sm text-gray-700 whitespace-pre-wrap">{{ $review->comment }}</p>
+                    </div>
+                @else
+                    <div class="rounded-xl border border-dashed border-gray-200 bg-white p-4 text-sm text-gray-500">
+                        No written comment — rating only.
+                    </div>
+                @endif
+
+                {{-- Replies --}}
+                @if($review->replies && $review->replies->isNotEmpty())
+                    <div class="mt-5">
+                        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-3">Replies</p>
+
+                        <div class="space-y-3">
+                            @foreach($review->replies as $reply)
+                                @php
+                                    $role = $reply->user->role->value ?? 'user';
+                                    $rolePill = match($role) {
+                                        'admin' => 'bg-purple-100 text-purple-800 ring-1 ring-purple-200',
+                                        'resource_person' => 'bg-blue-100 text-blue-800 ring-1 ring-blue-200',
+                                        default => 'bg-gray-100 text-gray-800 ring-1 ring-gray-200'
+                                    };
+                                @endphp
+
+                                <div class="rounded-xl border border-gray-200 bg-white p-4">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <p class="text-sm font-semibold text-gray-900">{{ $reply->user->name }}</p>
+                                                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold {{ $rolePill }}">
+                                                    {{ $role === 'resource_person' ? 'Provider' : ucfirst($role) }}
+                                                </span>
+                                                <span class="text-xs text-gray-400">•</span>
+                                                <span class="text-xs text-gray-500">{{ $reply->created_at->diffForHumans() }}</span>
+                                            </div>
+
+                                            <p class="mt-2 text-sm text-gray-700 whitespace-pre-wrap">{{ $reply->reply }}</p>
+                                        </div>
+
+                                        <form method="POST" action="{{ route('admin.review-replies.destroy', $reply) }}"
+                                              onsubmit="return confirm('Delete this reply?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="inline-flex items-center rounded-lg px-2.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Admin reply form --}}
+                <div class="mt-6 rounded-xl border border-gray-200 bg-white p-4">
+                    <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Add Admin Reply</p>
+
+                    <form action="{{ route('admin.review-replies.store', $review) }}" method="POST" class="space-y-3">
+                        @csrf
+
+                        <textarea
+                            name="reply"
+                            id="reply-{{ $review->id }}"
+                            rows="3"
+                            maxlength="1000"
+                            class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900
+                                   focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100"
+                            placeholder="Write a calm, professional response (e.g., acknowledge, apologize if needed, explain next step)..."
+                        ></textarea>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <p class="text-xs text-gray-500">
+                                Keep it short, respectful, and action-oriented.
+                            </p>
+
+                            <button type="submit"
+                                    class="inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                    style="background: linear-gradient(135deg, #6d28d9, #8b5cf6);"
+                                    onmouseover="this.style.filter='brightness(0.95)'"
+                                    onmouseout="this.style.filter='none'">
+                                Post Reply
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @empty
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm p-12 text-center">
+            <p class="text-sm text-gray-500">No reviews found.</p>
+        </div>
+    @endforelse
+</div>
+
+{{-- Pagination --}}
+<div class="mt-6">
+    {{ $reviews->links() }}
 </div>
 @endsection
