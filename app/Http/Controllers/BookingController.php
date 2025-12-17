@@ -16,10 +16,9 @@ class BookingController extends Controller
     /**
      * Show booking form for a service
      */
-    public function create($serviceId)
+    public function create(ServiceProgram $serviceProgram)
     {
-        $service = ServiceProgram::with(['resourcePerson', 'resourcePerson.resourcePersonProfile'])
-            ->findOrFail($serviceId);
+        $service = $serviceProgram->load(['resourcePerson', 'resourcePerson.resourcePersonProfile']);
 
         // Validate service is active
         if (!$service->is_active) {
@@ -109,16 +108,15 @@ class BookingController extends Controller
     /**
      * Store booking and redirect to checkout
      */
-    public function store(Request $request)
+    public function store(Request $request, ServiceProgram $serviceProgram)
     {
         $validated = $request->validate([
-            'service_id' => 'required|exists:service_programs,id',
             'scheduled_date' => 'required|date|after:today',
             'scheduled_time' => 'required',
             'notes' => 'nullable|string|max:500',
         ]);
 
-        $service = ServiceProgram::with('resourcePerson.resourcePersonProfile')->findOrFail($validated['service_id']);
+        $service = $serviceProgram->load('resourcePerson.resourcePersonProfile');
 
         // Validate service is active
         if (!$service->is_active) {
