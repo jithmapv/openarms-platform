@@ -1,220 +1,343 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Admin - Report Details')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="max-w-4xl mx-auto">
-        <!-- Header -->
-        <div class="flex items-center justify-between mb-8">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">Report Details</h1>
-                <p class="text-gray-600 mt-2">Report #{{ $report->id }}</p>
+@php
+    $oaPrimary = '#3FC787';
+
+    $statusBadges = [
+        'pending'       => 'bg-yellow-100 text-yellow-800 ring-1 ring-yellow-200',
+        'investigating' => 'bg-blue-100 text-blue-800 ring-1 ring-blue-200',
+        'resolved'      => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200',
+        'dismissed'     => 'bg-gray-100 text-gray-800 ring-1 ring-gray-200',
+    ];
+
+    $statusKey = $report->status ?? 'pending';
+    $statusCls = $statusBadges[$statusKey] ?? 'bg-gray-100 text-gray-800 ring-1 ring-gray-200';
+
+    $typePill = 'bg-gray-100 text-gray-700 ring-1 ring-gray-200';
+@endphp
+
+{{-- Header --}}
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Moderation</p>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-semibold text-gray-900">
+            Report Details <span class="text-gray-400">#{{ $report->id }}</span>
+        </h1>
+        <p class="mt-1 text-sm text-gray-500">
+            Review report context, content, and take action if required.
+        </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusCls }}">
+            {{ ucfirst($statusKey) }}
+        </span>
+
+        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $typePill }}">
+            {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
+        </span>
+
+        <a href="{{ route('admin.reports.index') }}"
+           class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+            <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back
+        </a>
+    </div>
+</div>
+
+{{-- Success message --}}
+@if(session('success'))
+    <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        {{ session('success') }}
+    </div>
+@endif
+
+{{-- Top summary strip --}}
+<div class="mb-6 rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div class="px-5 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-lg flex items-center justify-center"
+                 style="background-color: rgba(63, 199, 135, 0.14); color: {{ $oaPrimary }};">
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
             </div>
-            <a href="{{ route('admin.reports.index') }}" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-lg transition">
-                Back to Reports
+
+            <div>
+                <p class="text-sm font-semibold text-gray-900">
+                    Reported at {{ $report->created_at->format('M j, Y') }}
+                </p>
+                <p class="text-sm text-gray-500">
+                    {{ $report->created_at->format('g:i A') }}
+                    <span class="text-gray-300 px-2">•</span>
+                    Status: <span class="font-semibold text-gray-700">{{ ucfirst($statusKey) }}</span>
+                </p>
+            </div>
+        </div>
+
+        @if($report->booking_id)
+            <a href="{{ route('admin.bookings.show', $report->booking_id) }}"
+               class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                Booking #{{ $report->booking_id }}
+                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
             </a>
-        </div>
-
-        <!-- Success Message -->
-        @if(session('success'))
-        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-6">
-            {{ session('success') }}
-        </div>
         @endif
+    </div>
+</div>
 
-        <!-- Status Badge -->
-        <div class="mb-6">
-            @php
-                $statusColors = [
-                    'pending' => 'bg-yellow-100 text-yellow-800 border-yellow-300',
-                    'investigating' => 'bg-blue-100 text-blue-800 border-blue-300',
-                    'resolved' => 'bg-green-100 text-green-800 border-green-300',
-                    'dismissed' => 'bg-gray-100 text-gray-800 border-gray-300',
-                ];
-                $statusColor = $statusColors[$report->status] ?? 'bg-gray-100 text-gray-800';
-            @endphp
-            <span class="inline-flex items-center px-4 py-2 border rounded-full text-sm font-semibold {{ $statusColor }}">
-                {{ ucfirst($report->status) }}
-            </span>
-        </div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- Report Information -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-            <div class="p-6">
-                <h2 class="text-xl font-bold text-gray-900 mb-4">Report Information</h2>
+    {{-- Left: Report info + content --}}
+    <div class="lg:col-span-2 space-y-6">
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {{-- Report Information --}}
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-gray-200 px-5 py-4">
+                <h2 class="text-base font-semibold text-gray-900">Report Information</h2>
+                <p class="mt-1 text-sm text-gray-500">Core report metadata and description.</p>
+            </div>
+
+            <div class="p-5">
+                <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
-                        <p class="text-gray-900">{{ ucfirst(str_replace('_', ' ', $report->report_type)) }}</p>
+                        <dt class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Type</dt>
+                        <dd class="mt-1 text-sm font-semibold text-gray-900">
+                            {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
+                        </dd>
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Reported At</label>
-                        <p class="text-gray-900">{{ $report->created_at->format('F j, Y \a\t g:i A') }}</p>
+                        <dt class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Reported At</dt>
+                        <dd class="mt-1 text-sm text-gray-700">
+                            {{ $report->created_at->format('F j, Y \a\t g:i A') }}
+                        </dd>
                     </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Reporter</label>
-                        <p class="text-gray-900">{{ $report->reporter->name }}</p>
-                        <p class="text-sm text-gray-600">{{ $report->reporter->email }}</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Reported User</label>
-                        <p class="text-gray-900">{{ $report->reportedUser->name }}</p>
-                        <p class="text-sm text-gray-600">{{ $report->reportedUser->email }}</p>
-                    </div>
-
-                    @if($report->booking_id)
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Related Booking</label>
-                        <a href="{{ route('admin.bookings.show', $report->booking_id) }}" class="text-blue-600 hover:underline">
-                            Booking #{{ $report->booking_id }} - View Details →
-                        </a>
-                    </div>
-                    @endif
 
                     @if($report->target_type && $report->target_id)
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Reported Content</label>
-                        <p class="text-gray-900">
-                            {{ class_basename($report->target_type) }} #{{ $report->target_id }}
-                        </p>
-                    </div>
+                        <div class="md:col-span-2">
+                            <dt class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Reported Content Reference</dt>
+                            <dd class="mt-1 text-sm text-gray-700">
+                                {{ class_basename($report->target_type) }} #{{ $report->target_id }}
+                            </dd>
+                        </div>
                     @endif
-                </div>
+                </dl>
 
                 <div class="mt-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                    <p class="text-gray-900 bg-gray-50 p-4 rounded-lg">{{ $report->description }}</p>
+                    <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Description</p>
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <p class="text-sm text-gray-700 whitespace-pre-wrap">{{ $report->description }}</p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Resolution Information (if resolved) -->
-        @if($report->status === 'resolved' && $report->resolution_notes)
-        <div class="bg-green-50 border border-green-200 rounded-lg overflow-hidden mb-6">
-            <div class="p-6">
-                <h2 class="text-xl font-bold text-green-900 mb-4">Resolution Details</h2>
+        {{-- Reported content context --}}
+        @if($report->target)
+            <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-gray-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-gray-900">Reported Content</h2>
+                    <p class="mt-1 text-sm text-gray-500">Context to help you judge the report faster.</p>
+                </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-                    <div>
-                        <label class="block text-sm font-medium text-green-700 mb-1">Resolved At</label>
-                        <p class="text-green-900">{{ $report->resolved_at?->format('F j, Y \a\t g:i A') }}</p>
-                    </div>
+                <div class="p-5">
+                    @if($report->target_type === 'App\\Models\\Review')
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-sm text-gray-600 mb-2">
+                                Review by <span class="font-semibold text-gray-900">{{ $report->target->patient->name ?? 'Unknown' }}</span>
+                            </p>
 
-                    @if($report->assignedTo)
-                    <div>
-                        <label class="block text-sm font-medium text-green-700 mb-1">Resolved By</label>
-                        <p class="text-green-900">{{ $report->assignedTo->name }}</p>
-                    </div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <x-rating-stars :rating="$report->target->rating" :size="4" />
+                            </div>
+
+                            <p class="text-sm text-gray-800 whitespace-pre-wrap">
+                                {{ $report->target->comment }}
+                            </p>
+                        </div>
+                    @elseif($report->target_type === 'App\\Models\\User')
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="font-semibold text-gray-900">{{ $report->target->name }}</p>
+                            <p class="text-sm text-gray-600">{{ $report->target->email }}</p>
+                            <p class="text-sm text-gray-600">
+                                Role: {{ ucfirst($report->target->role->value ?? 'user') }}
+                            </p>
+
+                            @if(Route::has('admin.users.show'))
+                                <a href="{{ route('admin.users.show', $report->target) }}"
+                                   class="mt-3 inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+                                   style="color: {{ $oaPrimary }};">
+                                    View full profile
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            @endif
+                        </div>
+                    @elseif($report->target_type === 'App\\Models\\Message')
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-sm text-gray-600 mb-2">
+                                Message from <span class="font-semibold text-gray-900">{{ $report->target->sender->name ?? 'Unknown' }}</span>
+                            </p>
+                            <p class="text-sm text-gray-800 whitespace-pre-wrap">{{ $report->target->content }}</p>
+                        </div>
+                    @else
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
+                            Content preview not available for this target type.
+                        </div>
                     @endif
                 </div>
+            </div>
+        @endif
 
-                <div>
-                    <label class="block text-sm font-medium text-green-700 mb-1">Resolution Notes</label>
-                    <p class="text-green-900 bg-white p-4 rounded-lg">{{ $report->resolution_notes }}</p>
+        {{-- Resolution info --}}
+        @if($report->status === 'resolved' && $report->resolution_notes)
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 shadow-sm overflow-hidden">
+                <div class="border-b border-emerald-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-emerald-900">Resolution Details</h2>
+                    <p class="mt-1 text-sm text-emerald-800/80">What was done and when.</p>
+                </div>
+
+                <div class="p-5 space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <p class="text-xs font-semibold tracking-wider text-emerald-700 uppercase">Resolved At</p>
+                            <p class="mt-1 text-sm font-semibold text-emerald-900">
+                                {{ $report->resolved_at?->format('F j, Y \a\t g:i A') }}
+                            </p>
+                        </div>
+
+                        @if($report->assignedTo)
+                            <div>
+                                <p class="text-xs font-semibold tracking-wider text-emerald-700 uppercase">Resolved By</p>
+                                <p class="mt-1 text-sm font-semibold text-emerald-900">
+                                    {{ $report->assignedTo->name }}
+                                </p>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="rounded-xl border border-emerald-200 bg-white p-4">
+                        <p class="text-xs font-semibold tracking-wider text-emerald-700 uppercase mb-2">Resolution Notes</p>
+                        <p class="text-sm text-emerald-900 whitespace-pre-wrap">{{ $report->resolution_notes }}</p>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </div>
+
+    {{-- Right: People + Actions --}}
+    <div class="space-y-6">
+
+        {{-- People --}}
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-gray-200 px-5 py-4">
+                <h2 class="text-base font-semibold text-gray-900">People</h2>
+                <p class="mt-1 text-sm text-gray-500">Reporter and reported user.</p>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Reporter</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900">{{ $report->reporter->name }}</p>
+                    <p class="text-sm text-gray-600">{{ $report->reporter->email }}</p>
+                </div>
+
+                <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                    <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Reported User</p>
+                    <p class="mt-1 text-sm font-semibold text-gray-900">{{ $report->reportedUser->name }}</p>
+                    <p class="text-sm text-gray-600">{{ $report->reportedUser->email }}</p>
+
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        @if(Route::has('admin.users.show'))
+                            <a href="{{ route('admin.users.show', $report->reported_user_id) }}"
+                               class="inline-flex items-center justify-center rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                View Profile
+                            </a>
+                        @endif
+
+                        @if(Route::has('admin.users.toggleStatus'))
+                            <form action="{{ route('admin.users.toggleStatus', $report->reported_user_id) }}" method="POST"
+                                  onsubmit="return confirm('Toggle user status (suspend/activate)?');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                        style="background-color: #6b7280;"
+                                        onmouseover="this.style.filter='brightness(0.95)'"
+                                        onmouseout="this.style.filter='none'">
+                                    {{ ($report->reportedUser->status ?? 'active') === 'active' ? 'Suspend User' : 'Activate User' }}
+                                </button>
+                            </form>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
-        @endif
 
-        <!-- Content Context (if target exists) -->
-        @if($report->target)
-        <div class="bg-blue-50 border border-blue-200 rounded-lg overflow-hidden mb-6">
-            <div class="p-6">
-                <h2 class="text-xl font-bold text-blue-900 mb-4">Reported Content</h2>
-
-                @if($report->target_type === 'App\\Models\\Review')
-                    <div class="bg-white p-4 rounded-lg">
-                        <p class="text-sm text-gray-600 mb-2">Review by {{ $report->target->patient->name }}</p>
-                        <div class="flex items-center gap-2 mb-2">
-                            <x-rating-stars :rating="$report->target->rating" :size="4" />
-                        </div>
-                        <p class="text-gray-900">{{ $report->target->comment }}</p>
-                    </div>
-                @elseif($report->target_type === 'App\\Models\\User')
-                    <div class="bg-white p-4 rounded-lg">
-                        <p class="font-semibold text-gray-900">{{ $report->target->name }}</p>
-                        <p class="text-sm text-gray-600">{{ $report->target->email }}</p>
-                        <p class="text-sm text-gray-600">Role: {{ ucfirst($report->target->role->value) }}</p>
-                        <a href="{{ route('admin.users.show', $report->target) }}" class="text-blue-600 hover:underline text-sm mt-2 inline-block">
-                            View Full Profile →
-                        </a>
-                    </div>
-                @elseif($report->target_type === 'App\\Models\\Message')
-                    <div class="bg-white p-4 rounded-lg">
-                        <p class="text-sm text-gray-600 mb-2">Message from {{ $report->target->sender->name }}</p>
-                        <p class="text-gray-900">{{ $report->target->content }}</p>
-                    </div>
-                @endif
-            </div>
-        </div>
-        @endif
-
-        <!-- Moderation Actions (Quick Actions) -->
+        {{-- Quick moderation (only pending + has target) --}}
         @if($report->status === 'pending' && $report->target)
-        <div class="bg-yellow-50 border border-yellow-200 rounded-lg overflow-hidden mb-6">
-            <div class="p-6">
-                <h2 class="text-xl font-bold text-yellow-900 mb-4">Quick Moderation Actions</h2>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 shadow-sm overflow-hidden">
+                <div class="border-b border-amber-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-amber-900">Quick Moderation</h2>
+                    <p class="mt-1 text-sm text-amber-900/80">Fast actions for common cases.</p>
+                </div>
 
-                <div class="space-y-3">
+                <div class="p-5 space-y-3">
                     @if($report->target_type === 'App\\Models\\Review')
-                        <div class="flex gap-3">
-                            <form action="{{ route('admin.reviews.hide', $report->target_id) }}" method="POST" class="inline-block">
+                        @if(Route::has('admin.reviews.hide'))
+                            <form action="{{ route('admin.reviews.hide', $report->target_id) }}" method="POST"
+                                  onsubmit="return confirm('Hide this review from public view?');">
                                 @csrf
                                 @method('PATCH')
-                                <button type="submit" class="px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg text-sm transition"
-                                        onclick="return confirm('Hide this review from public view?')">
+                                <button type="submit"
+                                        class="w-full inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                        style="background-color: #d97706;">
                                     Hide Review
                                 </button>
                             </form>
-                            <form action="{{ route('admin.reviews.destroy', $report->target_id) }}" method="POST" class="inline-block">
+                        @endif
+
+                        @if(Route::has('admin.reviews.destroy'))
+                            <form action="{{ route('admin.reviews.destroy', $report->target_id) }}" method="POST"
+                                  onsubmit="return confirm('Permanently delete this review?');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm transition"
-                                        onclick="return confirm('Permanently delete this review?')">
+                                <button type="submit"
+                                        class="w-full inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                        style="background-color: #ef4444;">
                                     Delete Review
                                 </button>
                             </form>
-                        </div>
+                        @endif
                     @endif
-
-                    <div class="pt-3 border-t border-yellow-300">
-                        <p class="text-sm font-medium text-yellow-900 mb-2">User Actions:</p>
-                        <div class="flex gap-3">
-                            <a href="{{ route('admin.users.show', $report->reported_user_id) }}"
-                               class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition">
-                                View User Profile
-                            </a>
-                            <form action="{{ route('admin.users.toggleStatus', $report->reported_user_id) }}" method="POST" class="inline-block">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg text-sm transition"
-                                        onclick="return confirm('Toggle user status (suspend/activate)?')">
-                                    {{ $report->reportedUser->status === 'active' ? 'Suspend User' : 'Activate User' }}
-                                </button>
-                            </form>
-                        </div>
-                    </div>
                 </div>
             </div>
-        </div>
         @endif
 
-        <!-- Actions -->
+        {{-- Resolve / Dismiss (only pending) --}}
         @if($report->status === 'pending')
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <!-- Resolve Report -->
-            <div class="bg-white rounded-lg shadow-md overflow-hidden">
-                <div class="p-6">
-                    <h2 class="text-xl font-bold text-gray-900 mb-4">Resolve Report</h2>
+            <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-gray-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-gray-900">Decision</h2>
+                    <p class="mt-1 text-sm text-gray-500">Close the report as resolved or dismiss it.</p>
+                </div>
 
-                    <form action="{{ route('admin.reports.resolve', $report) }}" method="POST">
+                <div class="p-5 space-y-5">
+                    {{-- Resolve --}}
+                    <form action="{{ route('admin.reports.resolve', $report) }}" method="POST" class="space-y-3">
                         @csrf
                         @method('PATCH')
 
-                        <div class="mb-4">
+                        <div>
                             <label for="resolution_notes" class="block text-sm font-medium text-gray-700 mb-2">
                                 Resolution Notes <span class="text-red-500">*</span>
                             </label>
@@ -222,75 +345,62 @@
                                 id="resolution_notes"
                                 name="resolution_notes"
                                 rows="3"
-                                @class([
-                                    'w-full px-4 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent',
-                                    'border border-red-500' => $errors->has('resolution_notes'),
-                                    'border border-gray-300' => ! $errors->has('resolution_notes'),
-                                ])
-                                placeholder="Describe the action taken..."
                                 required
+                                @class([
+                                    'w-full rounded-lg border bg-white px-3 py-2 text-sm text-gray-900',
+                                    'border-red-300 focus:border-red-300 focus:ring-4 focus:ring-red-100' => $errors->has('resolution_notes'),
+                                    'border-gray-200 focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100' => ! $errors->has('resolution_notes'),
+                                ])
+                                placeholder="Describe what action was taken..."
                             >{{ old('resolution_notes') }}</textarea>
+
                             @error('resolution_notes')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <button type="submit" class="w-full px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition">
+                        <button type="submit"
+                                class="w-full inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                style="background-color: {{ $oaPrimary }};"
+                                onmouseover="this.style.filter='brightness(0.95)'"
+                                onmouseout="this.style.filter='none'">
                             Mark as Resolved
                         </button>
                     </form>
+
+                    <div class="border-t border-gray-200 pt-5">
+                        {{-- Dismiss --}}
+                        <form action="{{ route('admin.reports.dismiss', $report) }}" method="POST" class="space-y-3"
+                              onsubmit="return confirm('Dismiss this report as false/invalid?');">
+                            @csrf
+                            @method('PATCH')
+
+                            <div>
+                                <label for="dismissal_reason" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Dismissal Reason <span class="text-gray-400">(optional)</span>
+                                </label>
+                                <textarea
+                                    id="dismissal_reason"
+                                    name="dismissal_reason"
+                                    rows="3"
+                                    class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900
+                                           focus:border-gray-300 focus:ring-4 focus:ring-gray-100"
+                                    placeholder="Explain why you are dismissing this report..."
+                                >{{ old('dismissal_reason') }}</textarea>
+                            </div>
+
+                            <button type="submit"
+                                    class="w-full inline-flex items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                                    style="background-color: #6b7280;"
+                                    onmouseover="this.style.filter='brightness(0.95)'"
+                                    onmouseout="this.style.filter='none'">
+                                Dismiss Report
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
-
-            <!-- Dismiss Report -->
-            <div class="bg-white rounded-lg shadow-md overflow-hidden">
-                <div class="p-6">
-                    <h2 class="text-xl font-bold text-gray-900 mb-4">Dismiss Report</h2>
-
-                    <form action="{{ route('admin.reports.dismiss', $report) }}" method="POST">
-                        @csrf
-                        @method('PATCH')
-
-                        <div class="mb-4">
-                            <label for="dismissal_reason" class="block text-sm font-medium text-gray-700 mb-2">
-                                Reason for Dismissal
-                            </label>
-                            <textarea
-                                id="dismissal_reason"
-                                name="dismissal_reason"
-                                rows="3"
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:border-transparent"
-                                placeholder="Optional: Explain why this report is being dismissed..."
-                            >{{ old('dismissal_reason') }}</textarea>
-                        </div>
-
-                        <button type="submit" class="w-full px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-semibold transition"
-                                onclick="return confirm('Dismiss this report as false/invalid?')">
-                            Dismiss Report
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
         @endif
     </div>
 </div>
-
-<style>
-:root {
-    --primary: #3FC787;
-    --color-2: #39AC9F;
-    --color-3: #3DB5A9;
-    --color-4: #28C1A3;
-    --color-5: #3DC7AE;
-}
-
-.bg-primary {
-    background-color: var(--primary);
-}
-
-.focus\:ring-primary:focus {
-    --tw-ring-color: var(--primary);
-}
-</style>
 @endsection
