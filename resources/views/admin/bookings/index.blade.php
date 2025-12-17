@@ -1,82 +1,174 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Admin - Bookings')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-3xl font-bold text-gray-900 mb-6">All Bookings</h1>
+@php
+    $oaPrimary = '#3FC787';
 
-    <!-- Filters -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
+    $statusBadges = [
+        'pending'   => 'bg-yellow-100 text-yellow-800 ring-1 ring-yellow-200',
+        'confirmed' => 'bg-blue-100 text-blue-800 ring-1 ring-blue-200',
+        'completed' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200',
+        'cancelled' => 'bg-red-100 text-red-800 ring-1 ring-red-200',
+        'no_show'   => 'bg-gray-100 text-gray-800 ring-1 ring-gray-200',
+    ];
+
+    $paymentBadges = [
+        'completed' => 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200',
+        'pending'   => 'bg-yellow-100 text-yellow-800 ring-1 ring-yellow-200',
+        'refunded'  => 'bg-gray-100 text-gray-800 ring-1 ring-gray-200',
+        'failed'    => 'bg-red-100 text-red-800 ring-1 ring-red-200',
+    ];
+@endphp
+
+{{-- Page header --}}
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Bookings</p>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-semibold text-gray-900">All Bookings</h1>
+        <p class="mt-1 text-sm text-gray-500">Filter, review, and open booking details.</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+        @if(request()->hasAny(['status','search']) && (request('status') || request('search')))
+            <a href="{{ route('admin.bookings.index') }}"
+               class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                Clear filters
+            </a>
+        @endif
+
+        <span class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
+            <span class="inline-block h-2 w-2 rounded-full" style="background-color: {{ $oaPrimary }};"></span>
+            Total: {{ $bookings->total() }}
+        </span>
+    </div>
+</div>
+
+{{-- Filters --}}
+<div class="rounded-2xl border border-gray-200 bg-white shadow-sm">
+    <div class="border-b border-gray-200 px-5 py-4">
+        <h3 class="text-base font-semibold text-gray-900">Filters</h3>
+        <p class="mt-1 text-sm text-gray-500">Use status or search by name.</p>
+    </div>
+
+    <div class="p-5">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <div class="md:col-span-4">
                 <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                <select name="status"
+                        class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900
+                               focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100">
                     <option value="">All Statuses</option>
-                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="confirmed" {{ request('status') == 'confirmed' ? 'selected' : '' }}>Confirmed</option>
-                    <option value="completed" {{ request('status') == 'completed' ? 'selected' : '' }}>Completed</option>
-                    <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
+                    @foreach(['pending','confirmed','completed','cancelled','no_show'] as $s)
+                        <option value="{{ $s }}" {{ request('status') == $s ? 'selected' : '' }}>
+                            {{ ucfirst(str_replace('_',' ', $s)) }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
-            <div>
+
+            <div class="md:col-span-6">
                 <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Patient or Provider name..." class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                <input type="text" name="search" value="{{ request('search') }}"
+                       placeholder="Patient or provider name..."
+                       class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900
+                              focus:border-emerald-300 focus:ring-4 focus:ring-emerald-100">
             </div>
-            <div class="flex items-end">
-                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Filter</button>
+
+            <div class="md:col-span-2 flex items-end">
+                <button type="submit"
+                        class="w-full inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm
+                               focus:outline-none focus:ring-4"
+                        style="background-color: {{ $oaPrimary }};"
+                        onmouseover="this.style.filter='brightness(0.95)'"
+                        onmouseout="this.style.filter='none'">
+                    Apply
+                </button>
             </div>
         </form>
     </div>
+</div>
 
-    <!-- Bookings Table -->
-    <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
+{{-- Table --}}
+<div class="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-gray-200 px-5 py-4 flex items-center justify-between">
+        <div>
+            <h3 class="text-base font-semibold text-gray-900">Bookings</h3>
+            <p class="mt-1 text-sm text-gray-500">Showing {{ $bookings->count() }} on this page.</p>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Provider</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Service</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Payment</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                    <th class="px-6 py-3">ID</th>
+                    <th class="px-6 py-3">Patient</th>
+                    <th class="px-6 py-3">Provider</th>
+                    <th class="px-6 py-3">Service</th>
+                    <th class="px-6 py-3">Date</th>
+                    <th class="px-6 py-3">Status</th>
+                    <th class="px-6 py-3">Payment</th>
+                    <th class="px-6 py-3 text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+
+            <tbody class="divide-y divide-gray-200 bg-white">
                 @forelse($bookings as $booking)
-                    <tr>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">#{{ $booking->id }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $booking->patient->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $booking->resourcePerson->name }}</td>
-                        <td class="px-6 py-4 text-sm text-gray-900">{{ $booking->serviceProgram->name }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $booking->scheduled_at->format('M j, Y g:i A') }}</td>
+                    @php
+                        $statusKey = $booking->status->value ?? 'pending';
+                        $statusCls = $statusBadges[$statusKey] ?? 'bg-gray-100 text-gray-800 ring-1 ring-gray-200';
+
+                        $payKey = $booking->payment->status ?? null;
+                        $payCls = $payKey ? ($paymentBadges[$payKey] ?? 'bg-gray-100 text-gray-800 ring-1 ring-gray-200') : null;
+                    @endphp
+
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">#{{ $booking->id }}</td>
+
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span @class([
-                                'px-2 py-1 text-xs font-medium rounded-full',
-                                'bg-yellow-100 text-yellow-800' => $booking->status->value === 'pending',
-                                'bg-blue-100 text-blue-800' => $booking->status->value === 'confirmed',
-                                'bg-green-100 text-green-800' => $booking->status->value === 'completed',
-                                'bg-red-100 text-red-800' => $booking->status->value === 'cancelled',
-                            ])>
-                                {{ ucfirst($booking->status->value) }}
+                            <div class="font-medium text-gray-900">{{ $booking->patient->name }}</div>
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="font-medium text-gray-900">{{ $booking->resourcePerson->name }}</div>
+                        </td>
+
+                        <td class="px-6 py-4">
+                            <div class="max-w-[420px] truncate text-gray-900">
+                                {{ $booking->serviceProgram->title ?? $booking->serviceProgram->name }}
+                            </div>
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-900">
+                            {{ optional($booking->scheduled_at)->format('M j, Y g:i A') ?? '-' }}
+                        </td>
+
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $statusCls }}">
+                                {{ ucfirst(str_replace('_',' ', $statusKey)) }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+
+                        <td class="px-6 py-4 whitespace-nowrap">
                             @if($booking->payment)
-                                <span @class([
-                                    'px-2 py-1 text-xs font-medium rounded-full',
-                                    'bg-green-100 text-green-800' => $booking->payment->status === 'completed',
-                                    'bg-yellow-100 text-yellow-800' => $booking->payment->status === 'pending',
-                                    'bg-gray-100 text-gray-800' => $booking->payment->status === 'refunded',
-                                ])>
+                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ $payCls }}">
                                     {{ ucfirst($booking->payment->status) }}
                                 </span>
                             @else
-                                <span class="text-gray-400">N/A</span>
+                                <span class="text-sm text-gray-400">N/A</span>
                             @endif
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            <a href="{{ route('admin.bookings.show', $booking) }}" class="text-blue-600 hover:text-blue-800">View Details</a>
+
+                        <td class="px-6 py-4 whitespace-nowrap text-right">
+                            <a href="{{ route('admin.bookings.show', $booking) }}"
+                               class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                View
+                                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
                         </td>
                     </tr>
                 @empty
@@ -90,7 +182,7 @@
         </table>
     </div>
 
-    <div class="mt-6">
+    <div class="border-t border-gray-200 px-5 py-4">
         {{ $bookings->links() }}
     </div>
 </div>
