@@ -21,7 +21,30 @@
     @stack('styles')
 </head>
 <body class="min-h-screen bg-gray-50">
-    @yield('content')
+
+    {{-- Sidebar only --}}
+    @include('admin.partials.sidebar')
+
+    {{-- Main --}}
+    <main class="lg:ml-72 min-h-screen">
+        <div class="px-4 py-6 sm:px-6 lg:px-8 max-w-[1400px]">
+
+            {{-- Flash messages --}}
+            @if(session('success'))
+                <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            @yield('content')
+        </div>
+    </main>
 
     {{-- Flowbite --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.2/flowbite.min.js"></script>
