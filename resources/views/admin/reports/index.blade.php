@@ -1,161 +1,176 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Admin - Reports & Moderation')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="max-w-7xl mx-auto">
-        <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900">Reports & Moderation</h1>
-            <p class="text-gray-600 mt-2">Manage user reports and community moderation</p>
-        </div>
+@php
+    $oaPrimary = '#3FC787';
 
-        <!-- Success Message -->
-        @if(session('success'))
-        <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-6">
-            {{ session('success') }}
-        </div>
-        @endif
+    $typeBadge = 'bg-gray-100 text-gray-700 ring-1 ring-gray-200';
+@endphp
 
-        <!-- Active Reports -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden mb-8">
-            <div class="px-6 py-4 bg-primary border-b">
-                <h2 class="text-xl font-bold text-white">Active Reports</h2>
-            </div>
-
-            @if($activeReports->isEmpty())
-            <div class="p-8 text-center text-gray-500">
-                <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <p>No active reports</p>
-            </div>
-            @else
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reporter</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reported User</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @foreach($activeReports as $report)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                #{{ $report->id }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                {{ $report->reporter->name }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                {{ $report->reportedUser->name }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                <span class="px-2 py-1 bg-gray-100 rounded-full text-xs">
-                                    {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                {{ $report->created_at->format('M d, Y') }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                <a href="{{ route('admin.reports.show', $report) }}" class="text-primary hover:underline font-medium">
-                                    View Details
-                                </a>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="px-6 py-4 border-t">
-                {{ $activeReports->links() }}
-            </div>
-            @endif
-        </div>
-
-        <!-- Resolved Reports -->
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
-            <div class="px-6 py-4 bg-gray-700 border-b">
-                <h2 class="text-xl font-bold text-white">Resolved Reports</h2>
-            </div>
-
-            @if($resolvedReports->isEmpty())
-            <div class="p-8 text-center text-gray-500">
-                <p>No resolved reports</p>
-            </div>
-            @else
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reporter</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reported User</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Resolved At</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @foreach($resolvedReports as $report)
-                        <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                #{{ $report->id }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                {{ $report->reporter->name }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                {{ $report->reportedUser->name }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                <span class="px-2 py-1 bg-gray-100 rounded-full text-xs">
-                                    {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
-                                </span>
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                                {{ $report->resolved_at?->format('M d, Y') }}
-                            </td>
-                            <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                <a href="{{ route('admin.reports.show', $report) }}" class="text-gray-600 hover:underline font-medium">
-                                    View Details
-                                </a>
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-
-            <div class="px-6 py-4 border-t">
-                {{ $resolvedReports->links() }}
-            </div>
-            @endif
-        </div>
+{{-- Header --}}
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Moderation</p>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-semibold text-gray-900">
+            Reports & Moderation
+        </h1>
+        <p class="mt-1 text-sm text-gray-500">
+            Review user reports and manage platform safety.
+        </p>
     </div>
 </div>
 
-<style>
-:root {
-    --primary: #3FC787;
-    --color-2: #39AC9F;
-    --color-3: #3DB5A9;
-    --color-4: #28C1A3;
-    --color-5: #3DC7AE;
-}
+{{-- Success message --}}
+@if(session('success'))
+    <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">
+        {{ session('success') }}
+    </div>
+@endif
 
-.bg-primary {
-    background-color: var(--primary);
-}
+{{-- Active Reports --}}
+<div class="rounded-2xl border border-gray-200 bg-white shadow-sm mb-8 overflow-hidden">
+    <div class="border-b border-gray-200 px-5 py-4">
+        <h2 class="text-base font-semibold text-gray-900">Active Reports</h2>
+        <p class="mt-1 text-sm text-gray-500">
+            Reports that require review or action.
+        </p>
+    </div>
 
-.text-primary {
-    color: var(--primary);
-}
-</style>
+    @if($activeReports->isEmpty())
+        <div class="p-12 text-center text-sm text-gray-500">
+            No active reports at the moment.
+        </div>
+    @else
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                    <tr>
+                        <th class="px-6 py-3">ID</th>
+                        <th class="px-6 py-3">Reporter</th>
+                        <th class="px-6 py-3">Reported User</th>
+                        <th class="px-6 py-3">Type</th>
+                        <th class="px-6 py-3">Date</th>
+                        <th class="px-6 py-3 text-right">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-200 bg-white">
+                    @foreach($activeReports as $report)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium text-gray-900">
+                                #{{ $report->id }}
+                            </td>
+
+                            <td class="px-6 py-4 text-gray-900">
+                                {{ $report->reporter->name }}
+                            </td>
+
+                            <td class="px-6 py-4 text-gray-900">
+                                {{ $report->reportedUser->name }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $typeBadge }}">
+                                    {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
+                                </span>
+                            </td>
+
+                            <td class="px-6 py-4 text-gray-600">
+                                {{ $report->created_at->format('M j, Y') }}
+                            </td>
+
+                            <td class="px-6 py-4 text-right">
+                                <a href="{{ route('admin.reports.show', $report) }}"
+                                   class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2
+                                          text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                    Review
+                                    <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                              d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="border-t border-gray-200 px-5 py-4">
+            {{ $activeReports->links() }}
+        </div>
+    @endif
+</div>
+
+{{-- Resolved Reports --}}
+<div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+    <div class="border-b border-gray-200 px-5 py-4">
+        <h2 class="text-base font-semibold text-gray-900">Resolved Reports</h2>
+        <p class="mt-1 text-sm text-gray-500">
+            Previously reviewed and closed reports.
+        </p>
+    </div>
+
+    @if($resolvedReports->isEmpty())
+        <div class="p-12 text-center text-sm text-gray-500">
+            No resolved reports yet.
+        </div>
+    @else
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+                <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                    <tr>
+                        <th class="px-6 py-3">ID</th>
+                        <th class="px-6 py-3">Reporter</th>
+                        <th class="px-6 py-3">Reported User</th>
+                        <th class="px-6 py-3">Type</th>
+                        <th class="px-6 py-3">Resolved At</th>
+                        <th class="px-6 py-3 text-right">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-200 bg-white">
+                    @foreach($resolvedReports as $report)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 font-medium text-gray-900">
+                                #{{ $report->id }}
+                            </td>
+
+                            <td class="px-6 py-4 text-gray-900">
+                                {{ $report->reporter->name }}
+                            </td>
+
+                            <td class="px-6 py-4 text-gray-900">
+                                {{ $report->reportedUser->name }}
+                            </td>
+
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $typeBadge }}">
+                                    {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
+                                </span>
+                            </td>
+
+                            <td class="px-6 py-4 text-gray-600">
+                                {{ optional($report->resolved_at)->format('M j, Y') }}
+                            </td>
+
+                            <td class="px-6 py-4 text-right">
+                                <a href="{{ route('admin.reports.show', $report) }}"
+                                   class="text-sm font-semibold text-gray-600 hover:underline">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
+        <div class="border-t border-gray-200 px-5 py-4">
+            {{ $resolvedReports->links() }}
+        </div>
+    @endif
+</div>
 @endsection
