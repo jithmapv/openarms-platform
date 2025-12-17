@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * @property int $id
@@ -174,4 +175,21 @@ class User extends Authenticatable
     {
         return $this->hasMany(Prescription::class, 'resource_person_id');
     }
+
+    public function scopePatients(Builder $q): Builder
+{
+    return $q->where('role', 'patient');
+}
+
+public function scopeProfessionals(Builder $q): Builder
+{
+    return $q->where('role', 'resource_person');
+}
+
+public function scopeAdmins(Builder $q): Builder
+{
+    return $q->where('role', 'admin');
+}
+
+
 }
