@@ -10,25 +10,43 @@ class UserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::query();
+        $baseQuery = User::query();
 
-        // Filter by role
-        if ($request->filled('role')) {
-            $query->where('role', $request->role);
-        }
-
-        // Search by name or email
+        // Search by name or email (applies to counts + list)
         if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('email', 'like', '%' . $search . '%');
+            $search = $request->string('search')->toString();
+
+            $baseQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
-        $users = $query->orderBy('created_at', 'desc')->paginate(20);
+        // Counts (use clones so conditions don't leak)
+        $totalUsers = (clone $baseQuery)->count();
+        $patientsCount = (clone $baseQuery)->where('role', 'patient')->count();
+        $professionalsCount = (clone $baseQuery)->where('role', 'resource_person')->count();
+        $adminsCount = (clone $baseQuery)->where('role', 'admin')->count();
 
-        return view('admin.users.index', compact('users'));
+        // List (role filter applies only to table)
+        $listQuery = clone $baseQuery;
+
+        if ($request->filled('role')) {
+            $listQuery->where('role', $request->string('role')->toString());
+        }
+
+        $users = $listQuery
+            ->orderByDesc('created_at')
+            ->paginate(20)
+            ->withQueryString();
+
+        return view('admin.users.index', compact(
+            'users',
+            'totalUsers',
+            'patientsCount',
+            'professionalsCount',
+            'adminsCount'
+        ));
     }
 
     public function show(User $user)
@@ -44,8 +62,9 @@ class UserController extends Controller
 
     public function toggleStatus(User $user)
     {
-        // Toggle active status (you'll need to add an 'is_active' column to users table)
-        // For now, just return a success message
+        // If you already have is_active column:
+        $user->update(['is_active' => !($user->is_active ?? true)]);
+
         return back()->with('success', 'User status updated successfully!');
     }
 }
