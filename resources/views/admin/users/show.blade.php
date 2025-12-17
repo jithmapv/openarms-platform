@@ -1,199 +1,339 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Admin - User Details')
 
 @section('content')
-<div class="container" style="padding: 40px 0;">
-    <!-- Header -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;">
-        <div>
-            <h1 style="font-size: 28px; font-weight: bold; color: #111827; margin-bottom: 8px;">User Details</h1>
-            <p style="color: #6b7280;">User ID: #{{ $user->id }}</p>
-        </div>
-        <a href="{{ route('admin.users.index') }}" class="btn btn-secondary">
-            Back to Users
+@php
+    $oaPrimary = '#3FC787';
+
+    $roleKey = $user->role->value ?? $user->role;
+
+    $roleBadges = [
+        'patient'         => 'bg-blue-50 text-blue-800 ring-1 ring-blue-200',
+        'resource_person' => 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
+        'admin'           => 'bg-purple-50 text-purple-800 ring-1 ring-purple-200',
+    ];
+
+    $roleCls = $roleBadges[$roleKey] ?? 'bg-gray-50 text-gray-800 ring-1 ring-gray-200';
+
+    $isActive = $user->is_active ?? true;
+@endphp
+
+{{-- Header --}}
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">User</p>
+        <h1 class="mt-1 text-2xl sm:text-3xl font-semibold text-gray-900">
+            User Details <span class="text-gray-400">#{{ $user->id }}</span>
+        </h1>
+        <p class="mt-1 text-sm text-gray-500">Profile overview, role-specific details, and admin actions.</p>
+    </div>
+
+    <div class="flex items-center gap-2">
+        <a href="{{ route('admin.users.index') }}"
+           class="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
+            <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back
         </a>
+
+        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium {{ $roleCls }}">
+            {{ ucfirst(str_replace('_', ' ', $roleKey)) }}
+        </span>
+
+        @if($isActive)
+            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200">
+                Active
+            </span>
+        @else
+            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-red-50 text-red-800 ring-1 ring-red-200">
+                Inactive
+            </span>
+        @endif
     </div>
+</div>
 
-    <!-- User Information -->
-    <div class="card" style="margin-bottom: 24px;">
-        <h2 style="font-size: 20px; font-weight: bold; color: #111827; margin-bottom: 20px;">User Information</h2>
+{{-- Flash --}}
+@if(session('success'))
+    <div class="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-emerald-900">
+        <p class="font-semibold">Success</p>
+        <p class="text-sm text-emerald-800/90 mt-1">{{ session('success') }}</p>
+    </div>
+@endif
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Name</label>
-                <p style="color: #111827; font-weight: 500; font-size: 16px;">{{ $user->name }}</p>
+@if(session('error'))
+    <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-red-900">
+        <p class="font-semibold">Error</p>
+        <p class="text-sm text-red-800/90 mt-1">{{ session('error') }}</p>
+    </div>
+@endif
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+    {{-- Left: Core info --}}
+    <div class="lg:col-span-2 space-y-6">
+
+        {{-- User info card --}}
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-gray-200 px-5 py-4">
+                <h2 class="text-base font-semibold text-gray-900">User Information</h2>
+                <p class="mt-1 text-sm text-gray-500">Basic identity and account metadata.</p>
             </div>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Email</label>
-                <p style="color: #111827; font-weight: 500;">{{ $user->email }}</p>
-            </div>
+            <div class="p-5">
+                <div class="flex items-start gap-4">
+                    <div class="h-12 w-12 rounded-full flex items-center justify-center text-white font-semibold"
+                         style="background: linear-gradient(135deg, #3DB5A9, #3DC7AE);">
+                        {{ mb_substr($user->name ?? 'U', 0, 1) }}
+                    </div>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Role</label>
-                <span style="display: inline-block; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 600;
-                    {{ $user->role->value === 'admin' ? 'background: #9333ea; color: white;' : '' }}
-                    {{ $user->role->value === 'resource_person' ? 'background: #3b82f6; color: white;' : '' }}
-                    {{ $user->role->value === 'patient' ? 'background: #10b981; color: white;' : '' }}">
-                    {{ ucfirst(str_replace('_', ' ', $user->role->value)) }}
-                </span>
-            </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-lg font-semibold text-gray-900 truncate">{{ $user->name }}</p>
+                        <p class="text-sm text-gray-600 truncate">{{ $user->email }}</p>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Email Verified</label>
-                @if($user->email_verified_at)
-                    <span style="display: inline-flex; align-items: center; gap: 6px; color: #065f46;">
-                        <span style="font-size: 18px;">✓</span>
-                        <span>{{ $user->email_verified_at->format('M j, Y') }}</span>
-                    </span>
-                @else
-                    <span style="color: #dc2626;">Not verified</span>
-                @endif
-            </div>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium {{ $roleCls }}">
+                                {{ ucfirst(str_replace('_', ' ', $roleKey)) }}
+                            </span>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Account Created</label>
-                <p style="color: #111827; font-weight: 500;">{{ $user->created_at->format('M j, Y g:i A') }}</p>
-            </div>
+                            @if($user->email_verified_at)
+                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4"/>
+                                    </svg>
+                                    Email verified ({{ $user->email_verified_at->format('M j, Y') }})
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-medium text-red-800 ring-1 ring-red-200">
+                                    Email not verified
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
 
-            <div>
-                <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Last Updated</label>
-                <p style="color: #111827; font-weight: 500;">{{ $user->updated_at->diffForHumans() }}</p>
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Created</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-900">
+                            {{ $user->created_at?->format('M j, Y') ?? '—' }}
+                        </p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $user->created_at?->format('g:i A') ?? '' }}</p>
+                    </div>
+
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Updated</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-900">
+                            {{ $user->updated_at?->diffForHumans() ?? '—' }}
+                        </p>
+                        <p class="text-xs text-gray-500 mt-0.5">{{ $user->updated_at?->format('M j, Y g:i A') ?? '' }}</p>
+                    </div>
+
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                        <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Account Status</p>
+                        <p class="mt-1 text-sm font-semibold text-gray-900">
+                            {{ $isActive ? 'Active' : 'Inactive' }}
+                        </p>
+                        <p class="text-xs text-gray-500 mt-0.5">Admin controlled</p>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- Profile Information -->
-    @if($user->isPatient() && $user->patientProfile)
-        <div class="card" style="margin-bottom: 24px;">
-            <h2 style="font-size: 20px; font-weight: bold; color: #111827; margin-bottom: 20px;">Patient Profile</h2>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Age Range</label>
-                    <p style="color: #111827;">{{ $user->patientProfile->age_range ?? 'Not specified' }}</p>
+        {{-- Patient profile --}}
+        @if($user->isPatient() && $user->patientProfile)
+            <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-gray-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-gray-900">Patient Profile</h2>
+                    <p class="mt-1 text-sm text-gray-500">Demographics and optional emergency contact.</p>
                 </div>
 
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Timezone</label>
-                    <p style="color: #111827;">{{ $user->patientProfile->timezone ?? 'Not specified' }}</p>
-                </div>
+                <div class="p-5 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Age Range</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900">{{ $user->patientProfile->age_range ?? 'Not specified' }}</p>
+                        </div>
 
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Profile Status</label>
-                    @if($user->patientProfile->profile_completed)
-                        <span style="color: #065f46; font-weight: 600;">✓ Complete</span>
-                    @else
-                        <span style="color: #dc2626; font-weight: 600;">Incomplete</span>
+                        <div>
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Timezone</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900">{{ $user->patientProfile->timezone ?? 'Not specified' }}</p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Profile</p>
+                            @if($user->patientProfile->profile_completed)
+                                <span class="mt-1 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200">
+                                    Complete
+                                </span>
+                            @else
+                                <span class="mt-1 inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium bg-yellow-50 text-yellow-800 ring-1 ring-yellow-200">
+                                    Incomplete
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    @if($user->patientProfile->main_concerns)
+                        <div class="pt-4 border-t border-gray-200">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Main Concerns</p>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($user->patientProfile->main_concerns as $concern)
+                                    <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800 ring-1 ring-blue-200">
+                                        {{ ucfirst(str_replace('_', ' ', $concern)) }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
+                    @if($user->patientProfile->emergency_contact_name)
+                        <div class="pt-4 border-t border-gray-200">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Emergency Contact</p>
+                            <p class="text-sm text-gray-700">
+                                <span class="font-semibold text-gray-900">{{ $user->patientProfile->emergency_contact_name }}</span>
+                                <span class="text-gray-300 px-2">•</span>
+                                {{ $user->patientProfile->emergency_contact_phone ?? 'No phone' }}
+                            </p>
+                        </div>
                     @endif
                 </div>
             </div>
+        @endif
 
-            @if($user->patientProfile->main_concerns)
-                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 8px;">Main Concerns</label>
-                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                        @foreach($user->patientProfile->main_concerns as $concern)
-                            <span style="display: inline-block; padding: 6px 12px; background: #eff6ff; color: #1e40af; border-radius: 16px; font-size: 13px;">
-                                {{ ucfirst(str_replace('_', ' ', $concern)) }}
-                            </span>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+        {{-- Professional profile --}}
+        @if($user->isResourcePerson() && $user->resourcePersonProfile)
+            @php
+                $v = $user->resourcePersonProfile->verification_status->value ?? null;
+                $veriBadges = [
+                    'verified' => 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
+                    'pending'  => 'bg-yellow-50 text-yellow-800 ring-1 ring-yellow-200',
+                    'rejected' => 'bg-red-50 text-red-800 ring-1 ring-red-200',
+                ];
+                $veriCls = $veriBadges[$v] ?? 'bg-gray-50 text-gray-800 ring-1 ring-gray-200';
+            @endphp
 
-            @if($user->patientProfile->emergency_contact_name)
-                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 8px;">Emergency Contact</label>
-                    <p style="color: #111827;">
-                        {{ $user->patientProfile->emergency_contact_name }} -
-                        {{ $user->patientProfile->emergency_contact_phone ?? 'No phone' }}
-                    </p>
-                </div>
-            @endif
-        </div>
-    @endif
-
-    @if($user->isResourcePerson() && $user->resourcePersonProfile)
-        <div class="card" style="margin-bottom: 24px;">
-            <h2 style="font-size: 20px; font-weight: bold; color: #111827; margin-bottom: 20px;">Professional Profile</h2>
-
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px;">
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Verification Status</label>
-                    <span style="display: inline-block; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 600;
-                        {{ $user->resourcePersonProfile->verification_status->value === 'verified' ? 'background: #d1fae5; color: #065f46;' : '' }}
-                        {{ $user->resourcePersonProfile->verification_status->value === 'pending' ? 'background: #fef3c7; color: #92400e;' : '' }}
-                        {{ $user->resourcePersonProfile->verification_status->value === 'rejected' ? 'background: #fee2e2; color: #991b1b;' : '' }}">
-                        {{ ucfirst($user->resourcePersonProfile->verification_status->value) }}
-                    </span>
+            <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                <div class="border-b border-gray-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-gray-900">Professional Profile</h2>
+                    <p class="mt-1 text-sm text-gray-500">Verification, pricing, and public-facing profile details.</p>
                 </div>
 
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Experience</label>
-                    <p style="color: #111827; font-weight: 500;">{{ $user->resourcePersonProfile->years_experience ?? 0 }} years</p>
-                </div>
-
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Hourly Rate</label>
-                    <p style="color: #111827; font-weight: 500; font-size: 18px;">
-                        ${{ number_format($user->resourcePersonProfile->hourly_rate ?? 0, 2) }}
-                    </p>
-                </div>
-
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 6px;">Average Rating</label>
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 24px; font-weight: bold; color: #111827;">
-                            {{ number_format($user->resourcePersonProfile->average_rating ?? 0, 1) }}
-                        </span>
-                        <span style="color: #fbbf24; font-size: 20px;">⭐</span>
-                        <span style="color: #6b7280; font-size: 14px;">
-                            ({{ $user->resourcePersonProfile->total_reviews ?? 0 }} reviews)
+                <div class="p-5 space-y-5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium {{ $veriCls }}">
+                            Verification: {{ ucfirst($v ?? 'unknown') }}
                         </span>
                     </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Experience</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900">
+                                {{ $user->resourcePersonProfile->years_experience ?? 0 }} yrs
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Hourly Rate</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900">
+                                ${{ number_format($user->resourcePersonProfile->hourly_rate ?? 0, 2) }}
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Avg Rating</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900">
+                                {{ number_format($user->resourcePersonProfile->average_rating ?? 0, 1) }}
+                                <span class="text-yellow-500">★</span>
+                            </p>
+                        </div>
+
+                        <div class="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Reviews</p>
+                            <p class="mt-1 text-sm font-semibold text-gray-900">
+                                {{ $user->resourcePersonProfile->total_reviews ?? 0 }}
+                            </p>
+                        </div>
+                    </div>
+
+                    @if($user->resourcePersonProfile->bio)
+                        <div class="pt-4 border-t border-gray-200">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Bio</p>
+                            <p class="text-sm text-gray-700 whitespace-pre-line">{{ $user->resourcePersonProfile->bio }}</p>
+                        </div>
+                    @endif
+
+                    @if($user->resourcePersonProfile->modalities)
+                        <div class="pt-4 border-t border-gray-200">
+                            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase mb-2">Modalities</p>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($user->resourcePersonProfile->modalities as $modality)
+                                    <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800 ring-1 ring-blue-200">
+                                        {{ $modality }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
+        @endif
 
-            @if($user->resourcePersonProfile->bio)
-                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 8px;">Bio</label>
-                    <p style="color: #374151; line-height: 1.6;">{{ $user->resourcePersonProfile->bio }}</p>
-                </div>
-            @endif
+    </div>
 
-            @if($user->resourcePersonProfile->modalities)
-                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #e5e7eb;">
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 8px;">Modalities</label>
-                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                        @foreach($user->resourcePersonProfile->modalities as $modality)
-                            <span style="display: inline-block; padding: 6px 12px; background: #eff6ff; color: #1e40af; border-radius: 16px; font-size: 13px;">
-                                {{ $modality }}
-                            </span>
-                        @endforeach
-                    </div>
-                </div>
-            @endif
+    {{-- Right: Actions --}}
+    <div class="space-y-6">
+
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+            <div class="border-b border-gray-200 px-5 py-4">
+                <h2 class="text-base font-semibold text-gray-900">Actions</h2>
+                <p class="mt-1 text-sm text-gray-500">Admin controls for this user.</p>
+            </div>
+
+            <div class="p-5 space-y-3">
+                <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-50"
+                            onclick="return confirm('Are you sure you want to {{ $isActive ? 'suspend' : 'activate' }} this user?');">
+                        @if($isActive)
+                            <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-12.728 12.728M6.343 6.343l11.314 11.314"/>
+                            </svg>
+                            Suspend Account
+                        @else
+                            <svg class="h-4 w-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Activate Account
+                        @endif
+                    </button>
+                </form>
+
+                @if($user->isResourcePerson() && $user->resourcePersonProfile)
+                    <a href="{{ route('admin.verifications.show', $user->resourcePersonProfile) }}"
+                       class="w-full inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm focus:outline-none focus:ring-4"
+                       style="background-color: {{ $oaPrimary }};"
+                       onmouseover="this.style.filter='brightness(0.95)'"
+                       onmouseout="this.style.filter='none'">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        View Verification Details
+                    </a>
+                @endif
+            </div>
         </div>
-    @endif
 
-    <!-- Actions -->
-    <div class="card">
-        <h2 style="font-size: 20px; font-weight: bold; color: #111827; margin-bottom: 16px;">Actions</h2>
-
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            <form action="{{ route('admin.users.toggleStatus', $user) }}" method="POST" style="display: inline-block;">
-                @csrf
-                @method('PATCH')
-                <button type="submit" class="btn btn-secondary">
-                    {{ $user->is_active ? '🚫 Suspend Account' : '✓ Activate Account' }}
-                </button>
-            </form>
-
-            @if($user->isResourcePerson() && $user->resourcePersonProfile)
-                <a href="{{ route('admin.verifications.show', $user->resourcePersonProfile) }}" class="btn btn-primary">
-                    View Verification Details
-                </a>
-            @endif
+        <div class="rounded-2xl border border-gray-200 bg-white shadow-sm p-5">
+            <p class="text-xs font-semibold tracking-wider text-gray-400 uppercase">Tip</p>
+            <p class="mt-2 text-sm text-gray-600">
+                Keep moderation actions consistent: resolve related reports/reviews before suspending users when possible.
+            </p>
         </div>
     </div>
 </div>
