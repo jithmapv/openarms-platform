@@ -18,23 +18,25 @@ class BookingController extends Controller
      */
     public function create(ServiceProgram $serviceProgram)
     {
-        $service = $serviceProgram->load(['resourcePerson', 'resourcePerson.resourcePersonProfile']);
+        $serviceProgram->load(['resourcePerson', 'resourcePerson.resourcePersonProfile']);
 
         // Validate service is active
-        if (!$service->is_active) {
+        if (!$serviceProgram->is_active) {
             return redirect()->back()->with('error', 'This service is currently not available for booking.');
         }
 
         // Validate professional is verified
-        $profile = $service->resourcePerson->resourcePersonProfile;
+        $profile = $serviceProgram->resourcePerson->resourcePersonProfile;
         if ($profile->verification_status->value !== 'verified') {
             return redirect()->back()->with('error', 'This professional is not yet verified.');
         }
 
         // Get available time slots for the next 30 days
-        $availableSlots = $this->getAvailableTimeSlots($service->resource_person_id, $service->duration_minutes);
+        $availableSlots = $this->getAvailableTimeSlots($serviceProgram->resource_person_id, $serviceProgram->duration_minutes);
 
-        return view('booking.create', compact('service', 'availableSlots'));
+        $resourcePerson = $serviceProgram->resourcePerson;
+
+        return view('booking.create', compact('serviceProgram', 'resourcePerson', 'availableSlots'));
     }
 
     /**
