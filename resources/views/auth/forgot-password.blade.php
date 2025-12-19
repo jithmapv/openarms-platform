@@ -3,36 +3,52 @@
 @section('title', 'Forgot password - ' . config('app.name'))
 
 @section('content')
-<div class="min-h-screen">
-    <div class="mx-auto grid min-h-screen max-w-7xl grid-cols-1 lg:grid-cols-2">
+<div class="min-h-screen bg-slate-50">
+    <div class="min-h-screen lg:grid lg:grid-cols-2">
         {{-- Left: Brand + message --}}
-        <div class="hidden lg:flex flex-col justify-between bg-white px-12 py-12 border-r border-slate-200">
+        <aside class="hidden lg:flex flex-col justify-between border-r border-slate-200
+                      bg-gradient-to-br from-emerald-50 via-white to-white px-14 py-14">
             <div>
                 <a href="{{ url('/') }}" class="inline-flex items-center gap-2">
                     <span class="text-2xl font-semibold tracking-tight text-slate-900">Open</span>
                     <span class="text-2xl font-semibold tracking-tight text-emerald-600">Arms</span>
                 </a>
 
-                <div class="mt-10">
-                    <h1 class="text-3xl font-semibold tracking-tight text-slate-900">
+                <div class="mt-12 max-w-xl">
+                    <h1 class="text-4xl font-semibold tracking-tight text-slate-900">
                         Reset your password
                     </h1>
-                    <p class="mt-3 text-base text-slate-600 leading-relaxed max-w-md">
+                    <p class="mt-4 text-base leading-relaxed text-slate-600">
                         Enter your email address and we’ll send a secure reset link. If you don’t receive it, check spam/junk and try again.
                     </p>
+
+                    <div class="mt-8 space-y-3 text-sm text-slate-600">
+                        <div class="flex gap-3">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-emerald-500"></span>
+                            <p>Link expires automatically for safety.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-emerald-500"></span>
+                            <p>Use the email address you registered with.</p>
+                        </div>
+                        <div class="flex gap-3">
+                            <span class="mt-1 h-2 w-2 rounded-full bg-emerald-500"></span>
+                            <p>If you still don’t receive it, try again in a few minutes.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <p class="text-sm text-slate-500">
                 © {{ date('Y') }} OpenArms. Secure access for your account.
             </p>
-        </div>
+        </aside>
 
         {{-- Right: Form --}}
-        <div class="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
-            <div class="w-full max-w-lg">
+        <main class="flex items-center justify-center px-6 py-12 sm:px-10">
+            <div class="w-full max-w-md">
                 {{-- Mobile brand --}}
-                <div class="lg:hidden mb-6 text-center">
+                <div class="lg:hidden mb-8 text-center">
                     <div class="inline-flex items-center gap-2">
                         <span class="text-2xl font-semibold tracking-tight text-slate-900">Open</span>
                         <span class="text-2xl font-semibold tracking-tight text-emerald-600">Arms</span>
@@ -51,14 +67,12 @@
 
                         <div class="flex-1">
                             <h2 class="text-xl font-semibold text-slate-900">Forgot your password?</h2>
-                            <p class="mt-1 text-sm text-slate-600">
-                                We’ll email you a reset link.
-                            </p>
+                            <p class="mt-1 text-sm text-slate-600">We’ll email you a reset link.</p>
                         </div>
                     </div>
 
                     @if (session('status'))
-                        <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                        <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status" aria-live="polite">
                             {{ session('status') }}
                         </div>
                     @endif
@@ -86,10 +100,10 @@
                                     value="{{ old('email') }}"
                                     required
                                     autofocus
+                                    autocomplete="email"
                                     placeholder="you@example.com"
                                     class="block w-full rounded-xl border bg-white py-3 pl-11 pr-3 text-sm text-slate-900
-                                           placeholder:text-slate-400
-                                           focus:outline-none focus:ring-2
+                                           placeholder:text-slate-400 focus:outline-none focus:ring-2
                                            {{ $errors->has('email') ? 'border-rose-300 focus:ring-rose-500' : 'border-slate-200 focus:ring-emerald-500' }}"
                                 />
                             </div>
@@ -101,8 +115,9 @@
 
                         <button
                             type="submit"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white
-                                   shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3
+                                   text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700
+                                   focus:outline-none focus:ring-2 focus:ring-emerald-500"
                         >
                             Send reset link
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -125,7 +140,7 @@
                     </form>
                 </div>
             </div>
-        </div>
+        </main>
     </div>
 </div>
 @endsection

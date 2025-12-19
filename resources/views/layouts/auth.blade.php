@@ -16,7 +16,7 @@
     </style>
 </head>
 
-<body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
+<body class="min-h-screen bg-slate-50 antialiased text-slate-900">
 
     {{-- Auth Container --}}
     <div class="flex min-h-screen flex-col items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
@@ -29,7 +29,7 @@
         </div>
 
         {{-- Auth Card --}}
-        <div class="w-full max-w-md">
+        <div class="w-full">
             <div class="rounded-lg border border-gray-200 bg-white px-6 py-8 shadow-sm sm:px-10">
 
                 {{-- Flash Messages --}}
