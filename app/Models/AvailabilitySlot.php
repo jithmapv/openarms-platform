@@ -14,6 +14,21 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $timezone
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
+ * @property-read \App\Models\User $resourcePerson
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot forDay(int $dayOfWeek)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot forResourcePerson(int $resourcePersonId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereDayOfWeek($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereEndTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereResourcePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereStartTime($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereTimezone($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|AvailabilitySlot whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class AvailabilitySlot extends Model
 {
