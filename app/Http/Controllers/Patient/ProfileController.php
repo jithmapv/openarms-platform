@@ -49,13 +49,16 @@ class ProfileController extends Controller
 
         $timezones = timezone_identifiers_list();
 
-        return view('patient.profile.edit', compact(
-            'profile',
-            'ageRanges',
-            'availableConcerns',
-            'availableLanguages',
-            'timezones'
-        ));
+        return view('patient.profile.edit', [
+            'vm' => [
+                'title' => 'Edit Profile',
+                'profile' => $profile,
+                'ageRanges' => $ageRanges,
+                'availableConcerns' => $availableConcerns,
+                'availableLanguages' => $availableLanguages,
+                'timezones' => $timezones,
+            ],
+        ]);
     }
 
     public function update(Request $request)
@@ -77,4 +80,3 @@ class ProfileController extends Controller
             ->with('success', 'Profile updated successfully!');
     }
 }
-
