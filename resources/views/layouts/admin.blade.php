@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,46 +9,57 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        :root{
-            --oa-primary:#3FC787;
-            --oa-1:#39AC9F;
-            --oa-2:#3DB5A9;
-            --oa-3:#28C1A3;
-            --oa-4:#3DC7AE;
+        :root {
+            --oa-primary: #10b981;
+            --oa-primary-dark: #059669;
         }
-        body { background:#f9fafb; }
     </style>
 
     @stack('styles')
 </head>
-<body class="min-h-screen bg-gray-50">
 
-    {{-- Sidebar only --}}
+<body class="min-h-screen bg-gray-50 antialiased">
+
+    {{-- Sidebar --}}
     @include('admin.partials.sidebar')
 
-    {{-- Main --}}
+    {{-- Main Content Area --}}
     <main class="lg:ml-72 min-h-screen">
-        <div class="px-4 py-6 sm:px-6 lg:px-8 max-w-[1400px]">
+        <div class="px-4 py-6 sm:px-6 lg:px-8 max-w-7xl">
 
-            {{-- Flash messages --}}
-            @if(session('success'))
-                <div class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            {{-- Flash Messages --}}
+            @if (session('success'))
+                <x-alert type="success" class="mb-6">
                     {{ session('success') }}
-                </div>
+                </x-alert>
             @endif
 
-            @if(session('error'))
-                <div class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            @if (session('error'))
+                <x-alert type="error" class="mb-6">
                     {{ session('error') }}
-                </div>
+                </x-alert>
             @endif
 
+            @if (session('warning'))
+                <x-alert type="warning" class="mb-6">
+                    {{ session('warning') }}
+                </x-alert>
+            @endif
+
+            @if (session('info'))
+                <x-alert type="info" class="mb-6">
+                    {{ session('info') }}
+                </x-alert>
+            @endif
+
+            {{-- Page Content --}}
             @yield('content')
         </div>
     </main>
 
-    {{-- Flowbite --}}
+    {{-- Flowbite JS --}}
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.2/flowbite.min.js"></script>
     @stack('scripts')
 </body>
+
 </html>

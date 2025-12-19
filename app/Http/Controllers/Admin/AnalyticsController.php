@@ -34,30 +34,30 @@ class AnalyticsController extends Controller
         ];
 
         // User growth - last 12 months
-        $userGrowth = User::select(
+        $userGrowth = User::select([
             DB::raw('DATE_TRUNC(\'month\', created_at) as month'),
             DB::raw('COUNT(*) as count')
-        )
+        ])
             ->where('created_at', '>=', now()->subMonths(12))
             ->groupBy('month')
             ->orderBy('month')
             ->get();
 
         // Booking trends - last 12 months
-        $bookingTrends = Booking::select(
+        $bookingTrends = Booking::select([
             DB::raw('DATE_TRUNC(\'month\', created_at) as month'),
             DB::raw('COUNT(*) as count')
-        )
+        ])
             ->where('created_at', '>=', now()->subMonths(12))
             ->groupBy('month')
             ->orderBy('month')
             ->get();
 
         // Revenue trends - last 12 months
-        $revenueTrends = Payment::select(
+        $revenueTrends = Payment::select([
             DB::raw('DATE_TRUNC(\'month\', created_at) as month'),
             DB::raw('SUM(amount) as total')
-        )
+        ])
             ->where('status', 'completed')
             ->where('created_at', '>=', now()->subMonths(12))
             ->groupBy('month')
@@ -82,12 +82,12 @@ class AnalyticsController extends Controller
             ->get();
 
         // Booking status distribution
-        $bookingStatusDistribution = Booking::select('status', DB::raw('COUNT(*) as count'))
+        $bookingStatusDistribution = Booking::select(['status', DB::raw('COUNT(*) as count')])
             ->groupBy('status')
             ->get();
 
         // Service delivery mode distribution
-        $deliveryModeDistribution = ServiceProgram::select('delivery_mode', DB::raw('COUNT(*) as count'))
+        $deliveryModeDistribution = ServiceProgram::select(['delivery_mode', DB::raw('COUNT(*) as count')])
             ->groupBy('delivery_mode')
             ->get();
 

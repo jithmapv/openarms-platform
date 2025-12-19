@@ -18,9 +18,12 @@ class ViewContract
      */
     public static function make(array $data, array $required = [], array $defaults = [], ?string $viewName = null): array
     {
+        // Merge first (so defaults can satisfy required keys)
+        $merged = array_merge($defaults, $data);
+
         // Only enforce in local and testing environments
         if (self::shouldEnforce()) {
-            $missing = array_diff($required, array_keys($data));
+            $missing = array_diff($required, array_keys($merged));
 
             if (!empty($missing)) {
                 $view = $viewName ?? self::detectCallingView();
@@ -37,8 +40,7 @@ class ViewContract
             }
         }
 
-        // Merge with defaults
-        return array_merge($defaults, $data);
+        return $merged;
     }
 
     /**

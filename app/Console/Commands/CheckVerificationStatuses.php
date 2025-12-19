@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\ResourcePersonProfile;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
 class CheckVerificationStatuses extends Command
 {
@@ -39,11 +40,11 @@ class CheckVerificationStatuses extends Command
             }
         } catch (\Exception $e) {
             $this->error("✗ Enum casting error: " . $e->getMessage());
-            return Command::FAILURE;
+            return SymfonyCommand::FAILURE;
         }
 
         $this->newLine();
         $this->info('All checks passed! ✓');
-        return Command::SUCCESS;
+        return SymfonyCommand::SUCCESS;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\LicenseExpiring;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
+use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
 class CheckExpiringLicenses extends Command
 {
@@ -36,7 +37,7 @@ class CheckExpiringLicenses extends Command
 
         if ($expiringDocuments->isEmpty()) {
             $this->info('No expiring licenses found.');
-            return Command::SUCCESS;
+            return SymfonyCommand::SUCCESS;
         }
 
         $count = 0;
@@ -61,6 +62,6 @@ class CheckExpiringLicenses extends Command
         }
 
         $this->info("Total notifications sent: {$count}");
-        return Command::SUCCESS;
+        return SymfonyCommand::SUCCESS;
     }
 }
