@@ -1,3 +1,7 @@
+@php
+    $vm = view_contract($vm ?? get_defined_vars(), required: ['currentUser', 'isAuthenticated'], defaults: []);
+@endphp
+
 <nav>
     <div class="container">
         <div>
@@ -5,14 +9,13 @@
         </div>
 
         <div class="nav-links">
-            @auth
-                @if(auth()->user()->isPatient())
+            @if ($vm['isAuthenticated'])
+                @if ($vm['currentUser']->isPatient())
                     <a href="{{ route('patient.dashboard') }}">Dashboard</a>
                     <a href="{{ route('patient.profile.edit') }}">My Profile</a>
                     <a href="{{ route('search.professionals') }}">Find Professionals</a>
                     <a href="{{ route('patient.prescriptions.index') }}">My Prescriptions</a>
-
-                @elseif(auth()->user()->isResourcePerson())
+                @elseif($vm['currentUser']->isResourcePerson())
                     <a href="{{ route('resource-person.dashboard') }}">Dashboard</a>
                     <a href="{{ route('resource-person.profile.edit') }}">My Profile</a>
                     <a href="{{ route('resource-person.services.index') }}">My Services</a>
@@ -20,8 +23,7 @@
                     <a href="{{ route('resource-person.bookings.index') }}">Bookings</a>
                     <a href="{{ route('resource-person.prescriptions.index') }}">Prescriptions</a>
                     <a href="{{ route('resource-person.reviews.index') }}">Reviews</a>
-
-                @elseif(auth()->user()->isAdmin())
+                @elseif($vm['currentUser']->isAdmin())
                     <a href="{{ route('admin.dashboard') }}">Dashboard</a>
                     <a href="{{ route('admin.analytics') }}">Analytics</a>
 
@@ -38,7 +40,7 @@
                     <a href="{{ route('admin.settings.index') }}">Settings</a>
                 @endif
 
-                <span class="user-name">{{ auth()->user()->name }}</span>
+                <span class="user-name">{{ $vm['currentUser']->name }}</span>
 
                 <form action="{{ route('logout') }}" method="POST" style="display: inline; margin: 0;">
                     @csrf
@@ -47,7 +49,7 @@
             @else
                 <a href="{{ route('login') }}">Login</a>
                 <a href="{{ route('register') }}">Register</a>
-            @endauth
+            @endif
         </div>
     </div>
 </nav>
