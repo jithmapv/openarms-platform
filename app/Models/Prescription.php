@@ -21,6 +21,29 @@ use Illuminate\Support\Str;
  * @property \Illuminate\Support\Carbon|null $expires_at
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
+ * @property-read \App\Models\Booking $booking
+ * @property-read \App\Models\User $doctor
+ * @property-read string $verification_url
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PrescriptionItem> $items
+ * @property-read int|null $items_count
+ * @property-read \App\Models\User $patient
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereBookingId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereData($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereIssuedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription wherePatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription wherePdfPath($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription wherePrescriptionCode($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereResourcePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Prescription whereVerificationCode($value)
+ * @mixin \Eloquent
  */
 class Prescription extends Model
 {
