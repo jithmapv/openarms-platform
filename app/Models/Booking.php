@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 /**
  * @property int $id
@@ -27,6 +29,42 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property \Illuminate\Support\Carbon|null $meet_link_generated_at
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
+ * @property-read \App\Models\CalendarEvent|null $calendarEvent
+ * @property-read Carbon $end_time
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Message> $messages
+ * @property-read int|null $messages_count
+ * @property-read \App\Models\User $patient
+ * @property-read \App\Models\Payment|null $payment
+ * @property-read \App\Models\Prescription|null $prescription
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\BookingReschedule> $reschedules
+ * @property-read int|null $reschedules_count
+ * @property-read \App\Models\User $resourcePerson
+ * @property-read \App\Models\Review|null $review
+ * @property-read \App\Models\ServiceProgram $serviceProgram
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking completed()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking upcoming()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereCancellationReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereCancelledAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereCancelledBy($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereGoogleCalendarEventId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereGoogleMeetLink($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereMeetLinkGeneratedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking wherePatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking wherePatientNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereRescheduleReason($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereRescheduledFrom($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereResourcePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereResourcePersonNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereScheduledAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereServiceProgramId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class Booking extends Model
 {
@@ -132,6 +170,43 @@ class Booking extends Model
     public function canBeReviewed(): bool
     {
         return $this->status === BookingStatus::COMPLETED && !$this->review()->exists();
+    }
+
+    /**
+     * Check if the booking time conflicts with another booking for the same resource person
+     */
+    public static function hasConflict(int $resourcePersonId, Carbon $startTime, ?int $excludeBookingId = null): bool
+    {
+        $endTime = $startTime->copy()->addHour(); // Fixed 1-hour duration
+
+        $query = self::where('resource_person_id', $resourcePersonId)
+            ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
+            ->where(function($q) use ($startTime, $endTime) {
+                // Check for any overlap
+                $q->whereBetween('scheduled_at', [$startTime, $endTime->subSecond()])
+                  ->orWhere(function($q2) use ($startTime, $endTime) {
+                      $endColumn = DB::raw("DATE_ADD(scheduled_at, INTERVAL 60 MINUTE)");
+                      $q2->whereBetween($endColumn, [$startTime->addSecond(), $endTime])
+                         ->orWhere(function($q3) use ($startTime, $endTime) {
+                             $q3->where('scheduled_at', '<=', $startTime)
+                                ->whereRaw("DATE_ADD(scheduled_at, INTERVAL 60 MINUTE) >= ?", [$endTime]);
+                         });
+                  });
+            });
+
+        if ($excludeBookingId) {
+            $query->where('id', '!=', $excludeBookingId);
+        }
+
+        return $query->exists();
+    }
+
+    /**
+     * Get the end time of the booking (start + 1 hour)
+     */
+    public function getEndTimeAttribute(): Carbon
+    {
+        return $this->scheduled_at->copy()->addHour();
     }
 
     public function scopeUpcoming($query)
