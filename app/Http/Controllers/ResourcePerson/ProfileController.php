@@ -24,7 +24,12 @@ class ProfileController extends Controller
             ]);
         }
 
-        return view('resource-person.profile.edit', compact('profile'));
+        return view('resource-person.profile.edit', [
+            'vm' => [
+                'title' => 'Edit Profile',
+                'profile' => $profile,
+            ],
+        ]);
     }
 
     public function update(Request $request)
