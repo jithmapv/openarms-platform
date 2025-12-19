@@ -17,6 +17,27 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property ReviewStatus $status
  * @property \Illuminate\Support\Carbon $created_at
  * @property \Illuminate\Support\Carbon $updated_at
+ * @property-read \App\Models\Booking $booking
+ * @property-read \App\Models\User $patient
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\ReviewReply> $replies
+ * @property-read int|null $replies_count
+ * @property-read \App\Models\User $resourcePerson
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review forResourcePerson(int $resourcePersonId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review published()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review recent()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereBookingId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereComment($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review wherePatientId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereRating($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereResourcePersonId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Review whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class Review extends Model
 {
