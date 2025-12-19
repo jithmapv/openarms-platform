@@ -7,6 +7,7 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Auth\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ResourcePerson\ProfileController;
+use App\Http\Controllers\ResourcePerson\ProfileController as ResourcePersonProfileController;
 use App\Http\Controllers\ResourcePerson\ServiceController;
 use App\Http\Controllers\ResourcePerson\AvailabilityController;
 use App\Http\Controllers\ResourcePerson\BookingController as ResourcePersonBookingController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Patient\MessageController;
 use App\Http\Controllers\PatientPrescriptionController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ResourcePerson\ReviewController as ResourcePersonReviewController;
+use App\Http\Controllers\ResourcePersonVerificationController;
 use App\Http\Controllers\ResourcePersonPrescriptionController;
 use App\Http\Controllers\PrescriptionVerificationController;
 use App\Http\Controllers\Admin\VerificationController as AdminVerificationController;
@@ -312,4 +314,26 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Admin analytics
     Route::get('/admin/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
+});
+
+Route::middleware(['auth'])->group(function () {
+    // Resource Person Profile Routes
+    Route::get('/resource-person/profile/create', [ResourcePersonProfileController::class, 'create'])
+        ->name('resource-person.profile.create');
+    Route::post('/resource-person/profile', [ResourcePersonProfileController::class, 'store'])
+        ->name('resource-person.profile.store');
+
+    // Resource Person Verification Routes
+    Route::get('/resource-person/verification', [ResourcePersonVerificationController::class, 'index'])
+        ->name('resource-person.verification.index');
+    Route::get('/resource-person/verification/create', [ResourcePersonVerificationController::class, 'create'])
+        ->name('resource-person.verification.create');
+    Route::post('/resource-person/verification', [ResourcePersonVerificationController::class, 'store'])
+        ->name('resource-person.verification.store');
+    Route::get('/resource-person/verification/{verification}', [ResourcePersonVerificationController::class, 'show'])
+        ->name('resource-person.verification.show');
+    Route::patch('/resource-person/verification/{verification}/approve', [ResourcePersonVerificationController::class, 'approve'])
+        ->name('resource-person.verification.approve');
+    Route::patch('/resource-person/verification/{verification}/reject', [ResourcePersonVerificationController::class, 'reject'])
+        ->name('resource-person.verification.reject');
 });
