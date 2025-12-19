@@ -22,6 +22,41 @@ use Illuminate\Database\Eloquent\Builder;
  * @property \Illuminate\Support\Carbon $updated_at
  * @property-read \App\Models\PatientProfile|null $patientProfile
  * @property-read \App\Models\ResourcePersonProfile|null $resourcePersonProfile
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\AvailabilitySlot> $availabilitySlots
+ * @property-read int|null $availability_slots_count
+ * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Booking> $patientBookings
+ * @property-read int|null $patient_bookings_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\PlatformFeedback> $platformFeedback
+ * @property-read int|null $platform_feedback_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Prescription> $prescriptionsAsDoctor
+ * @property-read int|null $prescriptions_as_doctor_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Prescription> $prescriptionsAsPatient
+ * @property-read int|null $prescriptions_as_patient_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Booking> $resourcePersonBookings
+ * @property-read int|null $resource_person_bookings_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Review> $reviewsGiven
+ * @property-read int|null $reviews_given_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Review> $reviewsReceived
+ * @property-read int|null $reviews_received_count
+ * @method static Builder<static>|User admins()
+ * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
+ * @method static Builder<static>|User newModelQuery()
+ * @method static Builder<static>|User newQuery()
+ * @method static Builder<static>|User patients()
+ * @method static Builder<static>|User professionals()
+ * @method static Builder<static>|User query()
+ * @method static Builder<static>|User whereCreatedAt($value)
+ * @method static Builder<static>|User whereEmail($value)
+ * @method static Builder<static>|User whereEmailVerifiedAt($value)
+ * @method static Builder<static>|User whereId($value)
+ * @method static Builder<static>|User whereName($value)
+ * @method static Builder<static>|User wherePassword($value)
+ * @method static Builder<static>|User whereRememberToken($value)
+ * @method static Builder<static>|User whereRole($value)
+ * @method static Builder<static>|User whereUpdatedAt($value)
+ * @mixin \Eloquent
  */
 class User extends Authenticatable
 {
