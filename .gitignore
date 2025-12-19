@@ -11,6 +11,8 @@
 /.phpunit.cache
 /.vscode
 /.zed
+.phpstorm.meta.php
+_ide_helper*.php
 /auth.json
 /node_modules
 /public/build
