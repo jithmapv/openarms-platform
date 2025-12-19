@@ -6,6 +6,48 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+/**
+ * @property int $id
+ * @property int $reporter_id
+ * @property int $reported_user_id
+ * @property string $report_type
+ * @property string $description
+ * @property int|null $booking_id
+ * @property string $status
+ * @property int|null $assigned_to
+ * @property string|null $resolution_notes
+ * @property \Illuminate\Support\Carbon|null $resolved_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property string|null $target_type
+ * @property int|null $target_id
+ * @property-read \App\Models\User|null $assignedAdmin
+ * @property-read \App\Models\User|null $assignedTo
+ * @property-read \App\Models\Booking|null $booking
+ * @property-read \App\Models\User $reportedUser
+ * @property-read \App\Models\User $reporter
+ * @property-read Model|\Eloquent|null $target
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report investigating()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report pending()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereAssignedTo($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereBookingId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereDescription($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereReportType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereReportedUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereReporterId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereResolutionNotes($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereResolvedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereTargetId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereTargetType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Report whereUpdatedAt($value)
+ * @mixin \Eloquent
+ */
 class Report extends Model
 {
     protected $fillable = [
