@@ -40,13 +40,16 @@ class UserController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin.users.index', compact(
-            'users',
-            'totalUsers',
-            'patientsCount',
-            'professionalsCount',
-            'adminsCount'
-        ));
+        return view('admin.users.index', [
+            'vm' => [
+                'title' => 'User Management',
+                'users' => $users,
+                'totalUsers' => $totalUsers,
+                'patientsCount' => $patientsCount,
+                'professionalsCount' => $professionalsCount,
+                'adminsCount' => $adminsCount,
+            ],
+        ]);
     }
 
     public function show(User $user)
@@ -57,7 +60,12 @@ class UserController extends Controller
             $user->load(['resourcePersonProfile.qualifications', 'resourcePersonProfile.services']);
         }
 
-        return view('admin.users.show', compact('user'));
+        return view('admin.users.show', [
+            'vm' => [
+                'title' => 'User Details',
+                'user' => $user,
+            ],
+        ]);
     }
 
     public function toggleStatus(User $user)
