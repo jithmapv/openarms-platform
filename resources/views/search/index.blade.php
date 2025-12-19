@@ -55,7 +55,8 @@
     </div>
 
     <!-- Results -->
-    @if (($professionals?->count() ?? 0) > 0)
+    @if(($professionals?->count() ?? 0) > 0)
+
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px;">
             @foreach($professionals as $profile)
                 <div class="card" style="display: flex; flex-direction: column;">

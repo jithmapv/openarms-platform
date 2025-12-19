@@ -34,16 +34,12 @@
             <dl class="divide-y divide-slate-100">
               <div class="flex items-start justify-between gap-6 py-3">
                 <dt class="text-sm text-slate-600">Service</dt>
-                <dd class="text-right text-sm font-medium text-slate-900">
-                  {{ $booking->serviceProgram->title }}
-                </dd>
+                <dd class="text-right text-sm font-medium text-slate-900">{{ $booking->serviceProgram->title }}</dd>
               </div>
 
               <div class="flex items-start justify-between gap-6 py-3">
                 <dt class="text-sm text-slate-600">Professional</dt>
-                <dd class="text-right text-sm font-medium text-slate-900">
-                  {{ $booking->resourcePerson->name }}
-                </dd>
+                <dd class="text-right text-sm font-medium text-slate-900">{{ $booking->resourcePerson->name }}</dd>
               </div>
 
               <div class="flex items-start justify-between gap-6 py-3">
@@ -70,7 +66,7 @@
                   ${{ number_format($booking->serviceProgram->price, 2) }}
                 </span>
               </div>
-              <p class="mt-1 text-xs text-slate-500">You will be charged once you confirm payment.</p>
+              <p class="mt-1 text-xs text-slate-500">You will be charged once the payment succeeds.</p>
             </div>
           </div>
         </div>
@@ -114,18 +110,19 @@
               <span>Encrypted • PCI compliant • No card data stored on our servers</span>
             </div>
 
-            {{-- Stripe --}}
-            <div id="payment-form" class="space-y-4">
+            <form id="stripe-form" class="space-y-4">
               <div>
                 <label class="mb-2 block text-sm font-medium text-slate-700">Card information</label>
                 <div id="card-element"
                      class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm focus-within:ring-2 focus-within:ring-emerald-500">
                   {{-- Stripe injects input here --}}
                 </div>
-                <p id="card-errors" class="mt-2 text-sm text-rose-600"></p>
+
+                <p id="card-errors" class="mt-2 text-sm text-rose-600" aria-live="polite"></p>
               </div>
 
               <button id="submit-payment"
+                      type="submit"
                       class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white
                              shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500
                              disabled:cursor-not-allowed disabled:opacity-50">
@@ -136,11 +133,10 @@
               <p class="text-center text-xs text-slate-500">
                 By paying, you agree to the platform’s booking and cancellation policy.
               </p>
-            </div>
+            </form>
           </div>
         </div>
 
-        {{-- Optional: Help box --}}
         <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h3 class="text-sm font-semibold text-slate-900">Need help?</h3>
           <p class="mt-1 text-sm text-slate-600">
@@ -172,13 +168,13 @@
   cardElement.mount('#card-element');
 
   cardElement.on('change', function (event) {
-    const displayError = document.getElementById('card-errors');
-    displayError.textContent = event.error ? event.error.message : '';
+    document.getElementById('card-errors').textContent = event.error ? event.error.message : '';
   });
 
+  const form = document.getElementById('stripe-form');
   const submitButton = document.getElementById('submit-payment');
 
-  submitButton.addEventListener('click', async function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
     setLoading(true);
 
