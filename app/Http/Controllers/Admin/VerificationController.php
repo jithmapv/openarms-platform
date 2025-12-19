@@ -11,18 +11,18 @@ class VerificationController extends Controller
 {
     public function index()
     {
-        $profiles = ResourcePersonProfile::where('verification_status', VerificationStatus::PENDING)
-            ->with(['user', 'qualifications'])
-            ->orderBy('created_at')
-            ->paginate(20);
+        $profiles = ResourcePersonProfile::query()
+            ->with('user')
+            ->where('verification_status', 'pending')
+            ->latest()
+            ->paginate(10);
 
         return view('admin.verifications.index', [
-            'vm' => [
-                'title' => 'Pending Verifications',
-                'profiles' => $profiles,
-            ],
+            'profiles'     => $profiles,
+            'pendingCount' => $profiles->total(),
         ]);
     }
+
 
     public function show(ResourcePersonProfile $profile)
     {
