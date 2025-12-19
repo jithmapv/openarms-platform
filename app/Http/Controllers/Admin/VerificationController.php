@@ -16,14 +16,24 @@ class VerificationController extends Controller
             ->orderBy('created_at')
             ->paginate(20);
 
-        return view('admin.verifications.index', compact('profiles'));
+        return view('admin.verifications.index', [
+            'vm' => [
+                'title' => 'Pending Verifications',
+                'profiles' => $profiles,
+            ],
+        ]);
     }
 
     public function show(ResourcePersonProfile $profile)
     {
         $profile->load(['user', 'qualifications']);
 
-        return view('admin.verifications.show', compact('profile'));
+        return view('admin.verifications.show', [
+            'vm' => [
+                'title' => 'Verification Details',
+                'profile' => $profile,
+            ],
+        ]);
     }
 
     public function approve(Request $request, ResourcePersonProfile $profile)
