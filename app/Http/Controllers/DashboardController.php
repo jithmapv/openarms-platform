@@ -22,7 +22,14 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
-        return view('dashboards.patient', compact('user', 'profile', 'pendingReviews'));
+        return view('dashboards.patient', [
+            'vm' => [
+                'title' => 'Patient Dashboard',
+                'user' => $user,
+                'profile' => $profile,
+                'pendingReviews' => $pendingReviews,
+            ],
+        ]);
     }
     public function resourcePersonDashboard()
     {
@@ -30,7 +37,13 @@ class DashboardController extends Controller
         $profile = $user->resourcePersonProfile;
         $profile = $user->resourcePersonProfile;
 
-        return view('dashboards.resource-person', compact('user', 'profile'));
+        return view('dashboards.resource-person', [
+            'vm' => [
+                'title' => 'Dashboard',
+                'user' => $user,
+                'profile' => $profile,
+            ],
+        ]);
     }
     public function adminDashboard()
     {
@@ -45,6 +58,12 @@ class DashboardController extends Controller
             'total_bookings' => \App\Models\Booking::count(),
         ];
 
-        return view('dashboards.admin', compact('user', 'stats'));
+        return view('dashboards.admin', [
+            'vm' => [
+                'title' => 'Admin Dashboard',
+                'user' => $user,
+                'stats' => $stats,
+            ],
+        ]);
     }
 }
