@@ -6,6 +6,7 @@ use App\Jobs\GeneratePrescriptionPdf;
 use App\Models\Prescription;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
 class TestPrescriptionPdf extends Command
 {
@@ -35,14 +36,14 @@ class TestPrescriptionPdf extends Command
             $prescription = Prescription::find($prescriptionId);
             if (!$prescription) {
                 $this->error("Prescription with ID {$prescriptionId} not found.");
-                return self::FAILURE;
+                return SymfonyCommand::FAILURE;
             }
         } else {
             $prescription = Prescription::latest()->first();
             if (!$prescription) {
                 $this->error('No prescriptions found in the database.');
                 $this->info('Run: php artisan db:seed --class=PrescriptionSeeder');
-                return self::FAILURE;
+                return SymfonyCommand::FAILURE;
             }
         }
 
@@ -73,13 +74,13 @@ class TestPrescriptionPdf extends Command
                 $this->warn("PDF path not set in database.");
             }
 
-            return self::SUCCESS;
+            return SymfonyCommand::SUCCESS;
 
         } catch (\Exception $e) {
             $this->error("Failed to generate PDF: " . $e->getMessage());
             $this->error("Stack trace:");
             $this->line($e->getTraceAsString());
-            return self::FAILURE;
+            return SymfonyCommand::FAILURE;
         }
     }
 }
