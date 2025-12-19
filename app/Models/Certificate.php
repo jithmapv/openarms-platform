@@ -5,6 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property-read \App\Models\User|null $user
+ * @property-read \App\Models\User|null $verifier
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Certificate newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Certificate newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Certificate pending()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Certificate query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Certificate verified()
+ * @mixin \Eloquent
+ */
 class Certificate extends Model
 {
     protected $fillable = [
