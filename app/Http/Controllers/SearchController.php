@@ -83,6 +83,11 @@ class SearchController extends Controller
 
         $professionals = $query->paginate(12);
 
-        return view('search.index', compact('professionals'));
+        return view('search.index', [
+            'vm' => [
+                'title' => 'Search Professionals',
+                'professionals' => $professionals,
+            ],
+        ]);
     }
 }
