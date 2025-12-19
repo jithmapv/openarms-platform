@@ -13,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Register DomPDF without aliases (to avoid duplicate Pdf facade in ide-helper)
+        $this->app->register(\Barryvdh\DomPDF\ServiceProvider::class);
     }
 
     /**
