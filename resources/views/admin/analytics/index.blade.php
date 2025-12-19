@@ -184,11 +184,11 @@
             <p class="mt-1 text-sm text-gray-500">Sorted by total bookings.</p>
         </div>
         <div class="p-5">
-            @if ($topServices->isEmpty())
+            @if (($topServices ?? collect())->isEmpty())
                 <div class="rounded-xl border border-gray-200 bg-gray-50 p-6 text-sm text-gray-600">No services available yet</div>
             @else
                 <ul class="divide-y divide-gray-200">
-                    @foreach ($topServices as $index => $service)
+                     @foreach (($topServices ?? collect()) as $index => $service)
                         <li class="flex items-center gap-4 py-4">
                             <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-sm font-semibold text-gray-700">
                                 {{ $index + 1 }}
@@ -214,7 +214,7 @@
             <p class="mt-1 text-sm text-gray-500">Sorted by completed bookings.</p>
         </div>
         <div class="p-5">
-            @if ($topResourcePersons->isEmpty())
+            @if (($topResourcePersons ?? collect())->isEmpty())
                 <div class="rounded-xl border border-gray-200 bg-gray-50 p-6 text-sm text-gray-600">No resource persons available yet</div>
             @else
                 <ul class="divide-y divide-gray-200">
@@ -246,7 +246,7 @@
         <p class="mt-1 text-sm text-gray-500">Latest activity (most recent first).</p>
     </div>
 
-    @if ($recentBookings->isEmpty())
+    @if (($recentBookings ?? collect())->isEmpty())
         <div class="p-10 text-center text-sm text-gray-600">No bookings yet</div>
     @else
         <div class="p-5">

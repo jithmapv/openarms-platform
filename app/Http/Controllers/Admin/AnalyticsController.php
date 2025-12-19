@@ -65,12 +65,13 @@ class AnalyticsController extends Controller
             ->get();
 
         // Top service programs
-        $topServices = ServiceProgram::withCount(['bookings' => function ($query) {
-            $query->whereIn('status', ['completed', 'confirmed', 'pending']);
-        }])
-            ->orderBy('bookings_count', 'desc')
-            ->limit(10)
-            ->get();
+        $topServices = ServiceProgram::query()
+    ->withCount(['bookings' => function ($q) {
+        $q->whereIn('status', ['completed', 'confirmed', 'pending']);
+    }])
+    ->orderByDesc('bookings_count')
+    ->limit(10)
+    ->get();
 
         // Top resource persons
         $topResourcePersons = User::where('role', 'resource_person')
@@ -98,18 +99,17 @@ class AnalyticsController extends Controller
             ->get();
 
         return view('admin.analytics.index', [
-            'vm' => [
-                'title' => 'Analytics Dashboard',
-                'stats' => $stats,
-                'userGrowth' => $userGrowth,
-                'bookingTrends' => $bookingTrends,
-                'revenueTrends' => $revenueTrends,
-                'topServices' => $topServices,
-                'topResourcePersons' => $topResourcePersons,
-                'bookingStatusDistribution' => $bookingStatusDistribution,
-                'deliveryModeDistribution' => $deliveryModeDistribution,
-                'recentBookings' => $recentBookings,
-            ],
-        ]);
+    'title' => 'Analytics Dashboard',
+    'stats' => $stats,
+    'userGrowth' => $userGrowth,
+    'bookingTrends' => $bookingTrends,
+    'revenueTrends' => $revenueTrends,
+    'topServices' => $topServices,
+    'topResourcePersons' => $topResourcePersons,
+    'bookingStatusDistribution' => $bookingStatusDistribution,
+    'deliveryModeDistribution' => $deliveryModeDistribution,
+    'recentBookings' => $recentBookings,
+]);
+
     }
 }
