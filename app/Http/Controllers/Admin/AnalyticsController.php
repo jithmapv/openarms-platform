@@ -97,16 +97,19 @@ class AnalyticsController extends Controller
             ->limit(10)
             ->get();
 
-        return view('admin.analytics.index', compact(
-            'stats',
-            'userGrowth',
-            'bookingTrends',
-            'revenueTrends',
-            'topServices',
-            'topResourcePersons',
-            'bookingStatusDistribution',
-            'deliveryModeDistribution',
-            'recentBookings'
-        ));
+        return view('admin.analytics.index', [
+            'vm' => [
+                'title' => 'Analytics Dashboard',
+                'stats' => $stats,
+                'userGrowth' => $userGrowth,
+                'bookingTrends' => $bookingTrends,
+                'revenueTrends' => $revenueTrends,
+                'topServices' => $topServices,
+                'topResourcePersons' => $topResourcePersons,
+                'bookingStatusDistribution' => $bookingStatusDistribution,
+                'deliveryModeDistribution' => $deliveryModeDistribution,
+                'recentBookings' => $recentBookings,
+            ],
+        ]);
     }
 }
