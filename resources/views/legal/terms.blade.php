@@ -3,12 +3,37 @@
 @section('title', 'Terms of Service')
 
 @section('content')
-<div class="container mx-auto px-4 py-12">
-    <div class="max-w-4xl mx-auto">
-        <h1 class="text-4xl font-bold text-gray-900 mb-8">Terms of Service</h1>
+<div class="min-h-screen bg-slate-50/60">
+    <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+        {-- Header --}
+        <div class="mb-8">
+            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-600">Legal</p>
+            <h1 class="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">Terms of Service</h1>
+            <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">The rules and conditions for using this platform and its services.</p>
+        </div>
 
-        <div class="bg-white rounded-lg shadow-md p-8 prose prose-blue max-w-none">
-            <p class="text-sm text-gray-500 mb-6">Last Updated: December 9, 2025</p>
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="border-b border-slate-100 px-6 py-4">
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
+                            Updated
+                        </span>
+                        <span class="text-xs text-slate-500">
+                            Please review periodically.
+                        </span>
+                    </div>
+
+                    <a href="{{ route('home') }}"
+                       class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+                        <span aria-hidden="true">←</span> Back to home
+                    </a>
+                </div>
+            </div>
+
+            <div class="px-6 py-6 sm:px-8">
+                <div class="prose prose-slate max-w-none">
+<p class="text-sm text-gray-500 mb-6">Last Updated: December 9, 2025</p>
 
             <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">1. Acceptance of Terms</h2>
             <p class="text-gray-700 mb-4">
@@ -113,7 +138,13 @@
 
         <div class="mt-8 text-center">
             <a href="{{ route('home') }}" class="btn btn-secondary">Back to Home</a>
+                </div>
+            </div>
         </div>
+
+        <p class="mt-6 text-xs text-slate-500">
+            If you have questions, please contact our support team.
+        </p>
     </div>
 </div>
 @endsection

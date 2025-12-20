@@ -137,7 +137,7 @@
     ];
 @endphp
 
-<div class="min-h-screen bg-gray-50">
+<div class="min-h-screen bg-slate-50/60">
     <div class="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
 
         {{-- Header --}}
@@ -157,7 +157,7 @@
                 </span>
 
                 <a href="{{ route('home') }}"
-                   class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 shadow-sm hover:bg-gray-50">
+                   class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs text-gray-700 shadow-sm hover:bg-slate-50/60">
                     Home <span class="text-gray-400">→</span>
                 </a>
             </div>
@@ -292,7 +292,7 @@
 
                             @if(!empty($card['secondary']))
                                 <a href="{{ $card['secondary']['href'] }}"
-                                   class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-gray-200 hover:bg-gray-50">
+                                   class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-gray-200 hover:bg-slate-50/60">
                                     {{ $card['secondary']['cta'] }}
                                 </a>
                             @endif

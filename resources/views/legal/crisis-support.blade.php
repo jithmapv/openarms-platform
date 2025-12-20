@@ -3,20 +3,29 @@
 @section('title', 'Crisis Support')
 
 @section('content')
-<div class="container mx-auto px-4 py-12">
-    <div class="max-w-4xl mx-auto">
+<div class="min-h-screen bg-slate-50/60">
+  <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
         <!-- Emergency Alert -->
-        <div class="bg-red-600 text-white rounded-lg shadow-lg p-6 mb-8">
+          {{-- Header --}}
+  <div class="mb-6">
+    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-emerald-600">Support</p>
+    <h1 class="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight text-slate-900">Crisis support</h1>
+    <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+      If you are in danger or need immediate help, use the emergency options below. This page is informational and not a substitute for professional care.
+    </p>
+  </div>
+
+<div class="rounded-2xl border border-red-200 bg-red-50 p-6 mb-8">
             <div class="flex items-start">
                 <svg class="w-8 h-8 mr-4 shrink-0 mt-1" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
                 </svg>
                 <div>
-                    <h1 class="text-3xl font-bold mb-3">⚠️ THIS IS NOT AN EMERGENCY SERVICE</h1>
-                    <p class="text-lg font-semibold mb-2">
+                    <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-red-900 mb-3">⚠️ THIS IS NOT AN EMERGENCY SERVICE</h1>
+                    <p class="text-base sm:text-lg font-semibold text-red-900 mb-2">
                         If you or someone you know is in immediate danger or experiencing a medical emergency:
                     </p>
-                    <ul class="list-disc pl-6 space-y-2 text-base">
+                    <ul class="list-disc pl-6 space-y-2 text-sm sm:text-base text-red-800">
                         <li>Call your local emergency services (911 in the US, 999 in the UK, 112 in Europe)</li>
                         <li>Go to the nearest emergency room</li>
                         <li>Contact a crisis hotline immediately (numbers below)</li>
@@ -25,11 +34,11 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-lg shadow-md p-8">
-            <h2 class="text-3xl font-bold text-gray-900 mb-6">Crisis Resources & Hotlines</h2>
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm p-6 sm:p-8">
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 mb-6">Crisis Resources & Hotlines</h2>
 
             <!-- National Suicide Prevention Lifeline (US) -->
-            <div class="border-l-4 border-blue-500 bg-blue-50 p-6 mb-6">
+            <div class="rounded-xl border border-blue-200 bg-blue-50 p-6 mb-6">
                 <h3 class="text-xl font-bold text-gray-900 mb-2">🇺🇸 United States</h3>
                 <div class="space-y-3">
                     <div>
