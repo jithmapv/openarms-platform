@@ -225,6 +225,9 @@ public function scopeAdmins(Builder $q): Builder
 {
     return $q->where('role', 'admin');
 }
-
+public function servicePrograms()
+{
+    return $this->hasMany(ServiceProgram::class, 'resource_person_id');
+}
 
 }
