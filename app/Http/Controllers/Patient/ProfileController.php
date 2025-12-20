@@ -9,57 +9,34 @@ use Illuminate\Support\Facades\Auth;
 class ProfileController extends Controller
 {
     public function edit()
-    {
-        $profile = Auth::user()->patientProfile;
+{
+    $user = Auth::user();
+    $profile = $user->patientProfile;
 
-        $ageRanges = [
-            '18-25' => '18-25 years',
-            '26-35' => '26-35 years',
-            '36-45' => '36-45 years',
-            '46-55' => '46-55 years',
-            '56-65' => '56-65 years',
-            '65+' => '65+ years',
-        ];
+    return view('patient.profile.edit', [
+        'profile' => $profile,
 
-        $availableConcerns = [
-            'anxiety',
-            'depression',
-            'stress',
-            'relationships',
-            'career',
-            'family',
-            'trauma',
-            'grief',
-            'addiction',
-            'self_esteem',
-            'anger_management',
-            'sleep_issues',
-        ];
+        // REQUIRED for selects
+        'availableLanguages' => ['English', 'Sinhala', 'Tamil'],
+        'timezones' => timezone_identifiers_list(),
+        'ageRanges' => [
+            '18-24' => '18–24',
+            '25-34' => '25–34',
+            '35-44' => '35–44',
+            '45-54' => '45–54',
+            '55+'   => '55+',
+        ],
+        'availableConcerns' => [
+            'Stress',
+            'Anxiety',
+            'Depression',
+            'Relationship issues',
+            'Career concerns',
+            'Sleep problems',
+        ],
+    ]);
+}
 
-        $availableLanguages = [
-            'english',
-            'spanish',
-            'french',
-            'german',
-            'mandarin',
-            'hindi',
-            'arabic',
-            'portuguese',
-        ];
-
-        $timezones = timezone_identifiers_list();
-
-        return view('patient.profile.edit', [
-            'vm' => [
-                'title' => 'Edit Profile',
-                'profile' => $profile,
-                'ageRanges' => $ageRanges,
-                'availableConcerns' => $availableConcerns,
-                'availableLanguages' => $availableLanguages,
-                'timezones' => $timezones,
-            ],
-        ]);
-    }
 
     public function update(Request $request)
     {
