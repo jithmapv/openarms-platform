@@ -17,26 +17,42 @@ class BookingController extends Controller
      * Show booking form for a service
      */
     public function create(ServiceProgram $serviceProgram)
-    {
-        $serviceProgram->load(['resourcePerson', 'resourcePerson.resourcePersonProfile']);
+        {
+        // Always eager-load what you actually use in the view
+        $serviceProgram->load([
+            'resourcePerson:id,name,email',
+            'resourcePerson.resourcePersonProfile',
+        ]);
 
         // Validate service is active
         if (!$serviceProgram->is_active) {
             return redirect()->back()->with('error', 'This service is currently not available for booking.');
         }
 
-        // Validate professional is verified
-        $profile = $serviceProgram->resourcePerson->resourcePersonProfile;
-        if ($profile->verification_status->value !== 'verified') {
+        // Validate professional is verified (null-safe)
+        $profile = $serviceProgram->resourcePerson?->resourcePersonProfile;
+
+        if (!$profile || $profile->verification_status?->value !== 'verified') {
             return redirect()->back()->with('error', 'This professional is not yet verified.');
         }
 
+        // OPTIONAL: prevent professionals/admins booking (if your app requires patient-only booking)
+        // If you don't want this, remove it.
+        // if (!Auth::user()?->hasRole(\App\Enums\UserRole::Patient)) {
+        //     abort(403, 'Only patients can create bookings.');
+        // }
+
         // Get available time slots for the next 30 days
-        $availableSlots = $this->getAvailableTimeSlots($serviceProgram->resource_person_id, $serviceProgram->duration_minutes);
+        $availableSlots = $this->getAvailableTimeSlots(
+            $serviceProgram->resource_person_id,
+            $serviceProgram->duration_minutes
+        );
 
         $resourcePerson = $serviceProgram->resourcePerson;
 
-        return view('booking.create', compact('serviceProgram', 'resourcePerson', 'availableSlots'));
+        // ✅ Your views are here now:
+        // resources/views/patient/bookings/create.blade.php
+        return view('patient.bookings.create', compact('serviceProgram', 'resourcePerson', 'availableSlots'));
     }
 
     /**
@@ -197,6 +213,6 @@ class BookingController extends Controller
 
         $booking->load(['serviceProgram', 'resourcePerson']);
 
-        return view('booking.checkout', compact('booking'));
+        return view('patient.bookings.checkout', compact('booking'));
     }
 }
