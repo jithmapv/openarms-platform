@@ -103,7 +103,8 @@ class ReportController extends Controller
     /**
      * Get the target model instance
      */
-    private function getTargetModel(string $type = null, int $id = null)
+    private function getTargetModel(?string $type = null, ?int $id = null)
+
     {
         if (!$type || !$id) {
             return null;
