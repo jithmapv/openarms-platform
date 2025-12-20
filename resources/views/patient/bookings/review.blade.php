@@ -21,7 +21,7 @@
                 class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
                 @csrf
 
-                <div>
+                <div>patient.bookings.review.store
                     <label class="mb-1 block text-sm font-medium text-slate-700">Rating</label>
                     <select name="rating" required class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
                         @for ($i = 5; $i >= 1; $i--)

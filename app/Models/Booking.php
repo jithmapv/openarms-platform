@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 /**
  * @property int $id
@@ -41,6 +41,7 @@ use Carbon\Carbon;
  * @property-read \App\Models\User $resourcePerson
  * @property-read \App\Models\Review|null $review
  * @property-read \App\Models\ServiceProgram $serviceProgram
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking completed()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking newQuery()
@@ -64,6 +65,7 @@ use Carbon\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereServiceProgramId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereStatus($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Booking whereUpdatedAt($value)
+ *
  * @mixin \Eloquent
  */
 class Booking extends Model
@@ -169,7 +171,7 @@ class Booking extends Model
 
     public function canBeReviewed(): bool
     {
-        return $this->status === BookingStatus::COMPLETED && !$this->review()->exists();
+        return $this->status === BookingStatus::COMPLETED && ! $this->review()->exists();
     }
 
     /**
@@ -181,17 +183,17 @@ class Booking extends Model
 
         $query = self::where('resource_person_id', $resourcePersonId)
             ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
-            ->where(function($q) use ($startTime, $endTime) {
+            ->where(function ($q) use ($startTime, $endTime) {
                 // Check for any overlap
                 $q->whereBetween('scheduled_at', [$startTime, $endTime->subSecond()])
-                  ->orWhere(function($q2) use ($startTime, $endTime) {
-                      $endColumn = DB::raw("DATE_ADD(scheduled_at, INTERVAL 60 MINUTE)");
-                      $q2->whereBetween($endColumn, [$startTime->addSecond(), $endTime])
-                         ->orWhere(function($q3) use ($startTime, $endTime) {
-                             $q3->where('scheduled_at', '<=', $startTime)
-                                ->whereRaw("DATE_ADD(scheduled_at, INTERVAL 60 MINUTE) >= ?", [$endTime]);
-                         });
-                  });
+                    ->orWhere(function ($q2) use ($startTime, $endTime) {
+                        $endColumn = DB::raw('DATE_ADD(scheduled_at, INTERVAL 60 MINUTE)');
+                        $q2->whereBetween($endColumn, [$startTime->addSecond(), $endTime])
+                            ->orWhere(function ($q3) use ($startTime, $endTime) {
+                                $q3->where('scheduled_at', '<=', $startTime)
+                                    ->whereRaw('DATE_ADD(scheduled_at, INTERVAL 60 MINUTE) >= ?', [$endTime]);
+                            });
+                    });
             });
 
         if ($excludeBookingId) {
@@ -218,5 +220,44 @@ class Booking extends Model
     public function scopeCompleted($query)
     {
         return $query->where('status', BookingStatus::COMPLETED);
+    }
+
+    public function canReschedule(): bool
+    {
+        // must be confirmed
+        if ($this->status !== BookingStatus::CONFIRMED) {
+            return false;
+        }
+
+        // must be in the future
+        $scheduledAt = $this->scheduled_at instanceof Carbon
+            ? $this->scheduled_at
+            : Carbon::parse($this->scheduled_at);
+
+        if ($scheduledAt->isPast()) {
+            return false;
+        }
+
+        // must respect platform window (default 24h)
+        $rescheduleHours = (int) PlatformSetting::get('reschedule_hours', 24);
+
+        // diffInHours(false) returns negative if scheduledAt is in the past
+        $hoursUntil = now()->diffInHours($scheduledAt, false);
+
+        return $hoursUntil >= $rescheduleHours;
+    }
+
+    public function canReview(): bool
+    {
+        if ($this->status !== BookingStatus::COMPLETED) {
+            return false;
+        }
+
+        // If relation already loaded, no query
+        if ($this->relationLoaded('review')) {
+            return $this->review === null;
+        }
+
+        return ! $this->review()->exists();
     }
 }

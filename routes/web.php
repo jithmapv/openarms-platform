@@ -44,6 +44,7 @@ use App\Http\Controllers\Admin\AnalyticsController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
+
 // Public routes
 Route::get('/', function () {
     return view('welcome');
@@ -155,10 +156,13 @@ Route::middleware(['auth', 'role:patient'])->group(function () {
     Route::get('/patient/bookings/{booking}/reschedule', [PatientBookingController::class, 'showReschedule'])->name('patient.bookings.reschedule');
     Route::post('/patient/bookings/{booking}/reschedule', [PatientBookingController::class, 'reschedule'])->name('patient.bookings.reschedule.store');
 
-    // Patient booking reviews (NEW)
-    Route::get('/patient/bookings/{booking}/review', [PatientReviewController::class, 'create'])->name('patient.bookings.review.create');
-    Route::post('/patient/bookings/{booking}/review', [PatientReviewController::class, 'store'])->name('patient.bookings.review.store');
-    Route::patch('/patient/bookings/{booking}/review', [PatientReviewController::class, 'update'])->name('patient.bookings.review.update');
+    // Patient booking reviews
+Route::get('/patient/bookings/{booking}/review', [PatientReviewController::class, 'create'])->name('patient.bookings.review.create');
+Route::post('/patient/bookings/{booking}/review', [PatientReviewController::class, 'store'])->name('patient.bookings.review.store');
+Route::patch('/patient/bookings/{booking}/review', [PatientReviewController::class, 'update'])->name('patient.bookings.review.update');
+
+
+
 
     // Patient profile view
     Route::get('/patient/profile', [PatientProfileController::class, 'show'])->name('patient.profile.show');

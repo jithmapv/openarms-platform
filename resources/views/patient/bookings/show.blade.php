@@ -32,7 +32,7 @@
                 <div>
                     <p class="text-sm text-slate-500">Status</p>
                     <span class="inline-flex rounded-full bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
-                        {{ ucfirst($booking->status) }}
+                        {{ $booking->status->label() }}
                     </span>
                 </div>
 
@@ -52,10 +52,9 @@
                     @endif
 
                     @if ($booking->canReview())
-                        <a href="{{ route('patient.bookings.review', $booking->id) }}"
-                            class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
-                            Leave Review
-                        </a>
+                        <a href="{{ route('patient.bookings.review.create', $booking) }}">
+    Write a review
+</a>
                     @endif
                 </div>
             </div>
