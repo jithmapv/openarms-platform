@@ -1,28 +1,50 @@
 @php
-    $currentRoute = request()->route()?->getName() ?? '';
+use App\Enums\UserRole;
 
+    $currentRoute = request()->route()?->getName() ?? '';
     $user = auth()->user();
 
-    // --- Role detection (supports many setups) ---
     $userRole = 'patient';
 
     if ($user) {
-        // Spatie-style
-        if (method_exists($user, 'hasRole')) {
-            if ($user->hasRole('admin')) $userRole = 'admin';
-            elseif ($user->hasRole('resource_person')) $userRole = 'resource_person';
-            elseif ($user->hasRole('patient')) $userRole = 'patient';
+        // If user->role exists (string or enum), prefer it (most reliable)
+        if (!empty($user->role)) {
+            $userRole = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;
         }
-        // simple role column
-        elseif (!empty($user->role)) {
-            $userRole = $user->role; // admin | patient | resource_person
+        // Otherwise, try hasRole() safely (enum-aware)
+        elseif (method_exists($user, 'hasRole')) {
+
+            // Detect what the method expects (enum vs string)
+            $expectsEnum = false;
+            try {
+                $rm = new ReflectionMethod($user, 'hasRole');
+                $p0 = $rm->getParameters()[0] ?? null;
+                $t  = $p0?->getType();
+                $expectsEnum = $t && !$t->isBuiltin() && $t->getName() === UserRole::class;
+            } catch (\Throwable $e) {
+                // if reflection fails, assume string-style (spatie-like)
+                $expectsEnum = false;
+            }
+
+            $hasRole = function (string $key) use ($user, $expectsEnum) {
+                if ($expectsEnum) {
+                    // your app's enum-based hasRole(UserRole $role)
+                    return $user->hasRole(UserRole::from($key));
+                }
+
+                // spatie-like hasRole(string $role)
+                return $user->hasRole($key);
+            };
+
+            if ($hasRole('admin')) $userRole = 'admin';
+            elseif ($hasRole('resource_person')) $userRole = 'resource_person';
+            else $userRole = 'patient';
         }
         // fallback flags (optional)
         elseif (property_exists($user, 'is_admin') && $user->is_admin) {
             $userRole = 'admin';
         }
     }
-
     // --- Sidebar header config ---
     $brandHref = match ($userRole) {
         'admin'           => route('admin.dashboard'),

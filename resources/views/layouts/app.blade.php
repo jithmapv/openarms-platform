@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,35 +20,40 @@
 
 @php
     // if a page sets these, layout will respect them
-    $fullBleed  = $fullBleed  ?? false;
-    $hideTopNav = $hideTopNav ?? false;
+    $fullBleed = $fullBleed ?? false;
 
     // dashboard layout flag (sidebar + content)
-    $hasSidebar = trim((string)($__env->yieldContent('sidebar'))) !== '';
+    $hasSidebar = trim((string) $__env->yieldContent('sidebar')) !== '';
+
+    // Check if user is authenticated and determine if we should use default sidebar
+    $useDefaultSidebar = !$hasSidebar && auth()->check();
 @endphp
 
 <body class="min-h-screen bg-gray-50 text-gray-900 antialiased">
 
-    {{-- Top Navigation (optional) --}}
-    @unless($hideTopNav)
-        @include('layouts.navigation')
-    @endunless
-
     {{-- Main --}}
-    @if($hasSidebar)
+    @if ($hasSidebar || $useDefaultSidebar)
         <div class="min-h-screen bg-gray-50">
             {{-- Sidebar --}}
-            <aside class="fixed inset-y-0 left-0 z-30 hidden w-56 border-r border-gray-200 bg-white lg:block">
-                <div class="h-full px-4 py-6">
-                    @yield('sidebar')
-                </div>
-            </aside>
+            @if ($hasSidebar)
+                <aside class="fixed inset-y-0 left-0 z-30 hidden w-56 border-r border-gray-200 bg-white lg:block">
+                    <div class="h-full px-4 py-6">
+                        @yield('sidebar')
+                    </div>
+                </aside>
 
-            {{-- Content --}}
-            <main class="min-h-screen bg-gray-50 lg:pl-56">
-                <div class="{{ $fullBleed ? 'px-4 sm:px-6 lg:px-8 py-6 lg:py-8' : 'py-8' }}">
-                    @unless($fullBleed)
-                        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                {{-- Content --}}
+                <main class="min-h-screen bg-gray-50 lg:pl-56">
+                @else
+                    {{-- Use default sidebar for authenticated users --}}
+                    @include('partials.sidebar')
+
+                    {{-- Content with proper margin for default sidebar (w-64) --}}
+                    <main class="min-h-screen bg-gray-50 lg:ml-64">
+            @endif
+            <div class="{{ $fullBleed ? 'px-4 sm:px-6 lg:px-8 py-6 lg:py-8' : 'py-8' }}">
+                @unless ($fullBleed)
+                    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     @endunless
 
                     {{-- Flash Messages --}}
@@ -78,10 +84,10 @@
                     {{-- Page Content --}}
                     @yield('content')
 
-                    @unless($fullBleed)
-                        </div>
-                    @endunless
-                </div>
+                    @unless ($fullBleed)
+                    </div>
+                @endunless
+            </div>
             </main>
         </div>
     @else
@@ -122,4 +128,5 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.5.2/flowbite.min.js"></script>
     @stack('scripts')
 </body>
+
 </html>
