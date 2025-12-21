@@ -1,136 +1,107 @@
 @extends('layouts.app')
 
+@php
+  $fullBleed = true;
+
+  $status = $report->status ?? 'pending';
+
+  $statusBadge = match ($status) {
+    'resolved' => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
+    'investigating' => 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200',
+    'dismissed' => 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200',
+    default => 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200',
+  };
+@endphp
+
+@section('title', 'Report #'.$report->id)
+
 @section('content')
-<div class="max-w-4xl mx-auto px-4 py-8">
-    <div class="mb-8">
-        <a href="{{ route('reports.index') }}" class="text-blue-600 hover:text-blue-800 mb-4 inline-block">
-            ← Back to My Reports
+<div class="min-h-screen bg-slate-50">
+  <div class="mx-auto w-full max-w-4xl px-4 py-8 lg:py-10">
+
+    {{-- Header --}}
+    <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div class="min-w-0">
+        <a href="{{ route('reports.index') }}"
+           class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+          </svg>
+          Back to my reports
         </a>
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">Report #{{ $report->id }}</h1>
-    </div>
 
-    <!-- Status Badge -->
-    <div class="mb-6">
-        @php
-            $statusColors = [
-                'pending' => 'bg-yellow-100 text-yellow-800 border-yellow-300',
-                'investigating' => 'bg-blue-100 text-blue-800 border-blue-300',
-                'resolved' => 'bg-green-100 text-green-800 border-green-300',
-                'dismissed' => 'bg-gray-100 text-gray-800 border-gray-300',
-            ];
-            $statusColor = $statusColors[$report->status] ?? 'bg-gray-100 text-gray-800';
-        @endphp
-        <span class="inline-flex items-center px-4 py-2 border rounded-full text-sm font-semibold {{ $statusColor }}">
-            {{ ucfirst($report->status) }}
+        <h1 class="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Report #{{ $report->id }}
+        </h1>
+        <p class="mt-1 text-sm text-slate-600">Submitted {{ optional($report->created_at)->diffForHumans() ?? '—' }}</p>
+      </div>
+
+      <div class="shrink-0">
+        <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold {{ $statusBadge }}">
+          {{ ucfirst(str_replace('_', ' ', $status)) }}
         </span>
+      </div>
     </div>
 
-    <!-- Report Details -->
-    <div class="bg-white rounded-lg shadow-md overflow-hidden mb-6">
-        <div class="p-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">Report Details</h2>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Report Type</label>
-                    <p class="text-gray-900">{{ ucfirst(str_replace('_', ' ', $report->report_type)) }}</p>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Submitted On</label>
-                    <p class="text-gray-900">{{ $report->created_at->format('F j, Y \a\t g:i A') }}</p>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Reported User</label>
-                    <p class="text-gray-900">{{ $report->reportedUser->name }}</p>
-                </div>
-
-                @if($report->resolved_at)
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">{{ $report->status === 'resolved' ? 'Resolved' : 'Updated' }} On</label>
-                    <p class="text-gray-900">{{ $report->resolved_at->format('F j, Y \a\t g:i A') }}</p>
-                </div>
-                @endif
-            </div>
-
-            <div class="mt-6">
-                <label class="block text-sm font-medium text-gray-700 mb-1">Your Description</label>
-                <p class="text-gray-900 bg-gray-50 p-4 rounded-lg">{{ $report->description }}</p>
-            </div>
+    {{-- Details --}}
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Category</p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">
+            {{ ucfirst(str_replace('_', ' ', $report->category ?? 'other')) }}
+          </p>
         </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Last updated</p>
+          <p class="mt-1 text-sm font-semibold text-slate-900">
+            {{ optional($report->updated_at)->format('d M Y · h:i A') ?? '—' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <p class="text-sm font-semibold text-slate-900">Description</p>
+        <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $report->description }}</p>
+      </div>
+
+      @if(!empty($report->evidence_path))
+        <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+          <p class="text-sm font-semibold text-slate-900">Attachment</p>
+          <a href="{{ Storage::url($report->evidence_path) }}"
+             class="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828L18 9.828a4 4 0 00-5.656-5.656L5.757 10.757a6 6 0 108.486 8.486L20.5 13"/>
+            </svg>
+            View attachment
+          </a>
+        </div>
+      @endif
     </div>
 
-    <!-- Status Updates -->
-    @if($report->status === 'pending')
-    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
-                </svg>
-            </div>
-            <div class="ml-3">
-                <p class="text-sm text-blue-700">
-                    Your report is being reviewed by our moderation team. You will receive a notification once it has been processed.
-                </p>
-            </div>
-        </div>
-    </div>
-    @elseif($report->status === 'investigating')
-    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                </svg>
-            </div>
-            <div class="ml-3">
-                <p class="text-sm text-yellow-700">
-                    Your report is currently under investigation by our team. We'll notify you of the outcome soon.
-                </p>
-            </div>
-        </div>
-    </div>
-    @elseif($report->status === 'resolved')
-    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                </svg>
-            </div>
-            <div class="ml-3">
-                <p class="text-sm text-green-700">
-                    Thank you for your report. Our team has reviewed it and taken appropriate action.
-                </p>
-            </div>
-        </div>
-    </div>
-    @elseif($report->status === 'dismissed')
-    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6">
-        <div class="flex">
-            <div class="flex-shrink-0">
-                <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                </svg>
-            </div>
-            <div class="ml-3">
-                <p class="text-sm text-gray-700">
-                    After reviewing your report, our team determined that no action was required at this time.
-                </p>
-            </div>
-        </div>
-    </div>
+    {{-- Admin response --}}
+    @if(!empty($report->resolution_notes) && in_array($status, ['resolved','dismissed'], true))
+      <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Admin response</h2>
+        <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $report->resolution_notes }}</p>
+      </div>
     @endif
 
-    @if($report->resolution_notes && ($report->status === 'resolved' || $report->status === 'dismissed'))
-    <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        <div class="p-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">Admin Response</h2>
-            <p class="text-gray-700">{{ $report->resolution_notes }}</p>
+    {{-- Tip --}}
+    <div class="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-blue-900">
+      <div class="flex items-start gap-3">
+        <div class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-100">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+          </svg>
         </div>
+        <p class="text-sm leading-6">
+          <span class="font-bold">Note:</span> Reports are reviewed in order. If this is urgent, use crisis support resources.
+        </p>
+      </div>
     </div>
-    @endif
+
+  </div>
 </div>
 @endsection

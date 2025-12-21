@@ -1,88 +1,97 @@
 @extends('layouts.app')
 
+@php $fullBleed = true; @endphp
+
+@section('title', 'My Reports')
+
 @section('content')
-<div class="max-w-6xl mx-auto px-4 py-8">
-    <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 mb-2">My Reports</h1>
-        <p class="text-gray-600">View the status of reports you've submitted</p>
+<div class="min-h-screen bg-slate-50">
+  <div class="mx-auto w-full max-w-6xl px-4 py-8 lg:py-10">
+
+    {{-- Header --}}
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">My reports</h1>
+      <p class="mt-1 text-sm text-slate-600">View the status of reports you've submitted.</p>
     </div>
 
     @if(session('success'))
-    <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-6">
-        {{ session('success') }}
-    </div>
+      <div class="mb-6 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+        <div class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div class="text-sm leading-6">{{ session('success') }}</div>
+      </div>
     @endif
 
     @if($reports->isEmpty())
-    <div class="bg-white rounded-lg shadow-md p-12 text-center">
-        <svg class="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-        </svg>
-        <h3 class="text-xl font-semibold text-gray-700 mb-2">No Reports Yet</h3>
-        <p class="text-gray-600">You haven't submitted any reports.</p>
-    </div>
-    @else
-    <div class="bg-white rounded-lg shadow-md overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Reported User</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Submitted</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($reports as $report)
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            #{{ $report->id }}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            <span class="px-2 py-1 bg-gray-100 rounded-full text-xs">
-                                {{ ucfirst(str_replace('_', ' ', $report->report_type)) }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ $report->reportedUser->name }}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            @php
-                                $statusColors = [
-                                    'pending' => 'bg-yellow-100 text-yellow-800',
-                                    'investigating' => 'bg-blue-100 text-blue-800',
-                                    'resolved' => 'bg-green-100 text-green-800',
-                                    'dismissed' => 'bg-gray-100 text-gray-800',
-                                ];
-                                $color = $statusColors[$report->status] ?? 'bg-gray-100 text-gray-800';
-                            @endphp
-                            <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $color }}">
-                                {{ ucfirst($report->status) }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                            {{ $report->created_at->format('M d, Y') }}
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            <a href="{{ route('reports.show', $report) }}" class="text-blue-600 hover:text-blue-800 font-medium">
-                                View Details
-                            </a>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+      <div class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-700 ring-1 ring-slate-200">
+          <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
         </div>
-    </div>
+        <p class="text-sm font-semibold text-slate-900">No reports yet</p>
+        <p class="mt-1 text-sm text-slate-600">When you submit a report, it will appear here.</p>
+      </div>
+    @else
+      <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+              <tr>
+                <th class="px-6 py-4">ID</th>
+                <th class="px-6 py-4">Category</th>
+                <th class="px-6 py-4">Status</th>
+                <th class="px-6 py-4">Submitted</th>
+                <th class="px-6 py-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              @foreach($reports as $report)
+                @php
+                  $status = $report->status ?? 'pending';
+                  $statusBadge = match ($status) {
+                    'resolved' => 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200',
+                    'investigating' => 'bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200',
+                    'dismissed' => 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200',
+                    default => 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200',
+                  };
+                @endphp
+                <tr class="hover:bg-slate-50">
+                  <td class="px-6 py-4 font-semibold text-slate-900">#{{ $report->id }}</td>
+                  <td class="px-6 py-4 text-slate-700">
+                    {{ ucfirst(str_replace('_', ' ', $report->category ?? 'other')) }}
+                  </td>
+                  <td class="px-6 py-4">
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold {{ $statusBadge }}">
+                      {{ ucfirst(str_replace('_', ' ', $status)) }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-slate-700">
+                    {{ optional($report->created_at)->format('d M Y') ?? '—' }}
+                  </td>
+                  <td class="px-6 py-4 text-right">
+                    <a href="{{ route('reports.show', $report) }}"
+                       class="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200">
+                      View
+                    </a>
+                  </td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-    @if($reports->hasPages())
-    <div class="mt-6">
-        {{ $reports->links() }}
-    </div>
+      @if($reports->hasPages())
+        <div class="mt-6">
+          {{ $reports->links() }}
+        </div>
+      @endif
     @endif
-    @endif
+
+  </div>
 </div>
 @endsection

@@ -58,15 +58,6 @@
           </span>
         @endif
 
-        @auth
-          <x-report-button
-            :targetType="'App\\Models\\User'"
-            :targetId="$profile->user_id"
-            :reportedUserId="$profile->user_id"
-            buttonText="Report profile"
-            buttonClass="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-200"
-          />
-        @endauth
       </div>
     </div>
 
