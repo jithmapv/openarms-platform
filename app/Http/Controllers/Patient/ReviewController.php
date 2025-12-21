@@ -11,6 +11,7 @@ use App\Services\ReviewService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
 
 class ReviewController extends Controller
 {
@@ -24,6 +25,8 @@ class ReviewController extends Controller
      */
     public function create(Booking $booking): View
     {
+        abort_unless($booking->patient_id === Auth::id(), 403);
+
         $this->authorize('createForBooking', [Review::class, $booking]);
 
         $booking->load(['resourcePerson', 'serviceProgram']);
