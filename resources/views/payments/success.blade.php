@@ -1,58 +1,70 @@
 @extends('layouts.app')
 
+@section('title', 'Payment Successful')
+
 @section('content')
-<div class="container mx-auto px-4 py-16">
-    <div class="max-w-2xl mx-auto">
-        <div class="bg-white rounded-lg shadow-md p-8 text-center">
-            <!-- Success Icon -->
-            <div class="mb-6">
-                <svg class="w-20 h-20 text-green-500 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-            </div>
+<div class="min-h-screen bg-slate-50">
+  <div class="mx-auto w-full max-w-3xl px-4 py-10 lg:py-14">
 
-            <h1 class="text-3xl font-bold text-gray-900 mb-4">Payment Successful!</h1>
-            <p class="text-lg text-gray-600 mb-6">
-                Your booking has been confirmed and payment processed successfully.
-            </p>
+    <div class="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      {{-- Icon --}}
+      <div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50">
+        <svg class="h-8 w-8 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
 
-            <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-                <h2 class="text-xl font-semibold text-gray-900 mb-4">What's Next?</h2>
-                <ul class="text-left text-gray-700 space-y-3">
-                    <li class="flex items-start">
-                        <svg class="w-6 h-6 text-blue-600 mr-3 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        <span>A confirmation email has been sent to your email address</span>
-                    </li>
-                    <li class="flex items-start">
-                        <svg class="w-6 h-6 text-blue-600 mr-3 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        <span>Your Google Meet link is being generated and will appear in your booking details shortly</span>
-                    </li>
-                    <li class="flex items-start">
-                        <svg class="w-6 h-6 text-blue-600 mr-3 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                        </svg>
-                        <span>You'll receive a reminder 24 hours before your scheduled session</span>
-                    </li>
-                </ul>
-            </div>
+      <div class="text-center">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Payment successful</h1>
+        <p class="mt-2 text-sm leading-6 text-slate-600">
+          Your booking has been confirmed and your payment was processed successfully.
+        </p>
+      </div>
 
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="{{ route('patient.bookings.index') }}" class="btn btn-primary">
-                    View My Bookings
-                </a>
-                <a href="{{ route('patient.dashboard') }}" class="btn btn-secondary">
-                    Go to Dashboard
-                </a>
-            </div>
-
-            <p class="text-sm text-gray-500 mt-6">
-                Need help? <a href="mailto:support@consultancy.com" class="text-primary hover:underline">Contact Support</a>
-            </p>
+      {{-- Next steps --}}
+      <div class="mt-6 flex gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-blue-900">
+        <div class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-100">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+          </svg>
         </div>
+        <div class="text-sm leading-6">
+          <p class="font-bold">Tip</p>
+          <p class="mt-1">
+            You can review session details from <span class="font-semibold">My Bookings</span>. If you need to reschedule,
+            do it as early as possible to keep availability.
+          </p>
+        </div>
+      </div>
+
+      {{-- Actions --}}
+      <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
+        <a href="{{ route('patient.bookings.index') }}"
+           class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12h18M3 6h18M3 18h18"/>
+          </svg>
+          View my bookings
+        </a>
+
+        <a href="{{ route('patient.dashboard') }}"
+           class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200">
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/>
+          </svg>
+          Go to dashboard
+        </a>
+      </div>
+
+      <p class="mt-7 text-center text-xs text-slate-500">
+        Need help?
+        <a href="mailto:support@consultancy.com" class="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+          Contact support
+        </a>
+      </p>
     </div>
+
+  </div>
 </div>
 @endsection
