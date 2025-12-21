@@ -1,87 +1,98 @@
 @extends('layouts.app')
 
+@php $fullBleed = true; @endphp
+
+@section('title', 'How It Works')
+
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="min-h-screen bg-slate-50">
+  <div class="mx-auto w-full max-w-6xl px-4 py-8 lg:py-10">
+
+    {{-- Header --}}
     <div class="mb-8 text-center">
-        <h1 class="text-4xl font-bold text-gray-900">How It Works</h1>
-        <p class="mt-4 text-lg text-gray-600">Getting started is simple. Follow these steps to begin your journey.</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">How it works</h1>
+      <p class="mt-2 text-sm leading-6 text-slate-600">
+        Getting started is simple. Follow these steps to begin your journey.
+      </p>
     </div>
 
-    <div class="space-y-8">
-        <!-- Step 1 -->
-        <div class="bg-white rounded-lg shadow-sm p-8">
-            <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
-                    1
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-2xl font-bold text-gray-900 mb-3">Create Your Account</h2>
-                    <p class="text-gray-700 mb-4">Sign up with your email and complete your profile. Tell us about your preferences and what you're looking for in a mental health professional.</p>
-                    <a href="{{ route('register') }}" class="text-blue-600 hover:text-blue-800 font-medium">Create Account →</a>
-                </div>
-            </div>
-        </div>
+    {{-- Steps --}}
+    <div class="grid gap-6 lg:grid-cols-2">
+      @php
+        $steps = [
+          [
+            'n' => 1,
+            'title' => 'Create your account',
+            'desc' => 'Sign up and complete your basic profile so we can personalize the experience.',
+          ],
+          [
+            'n' => 2,
+            'title' => 'Browse professionals',
+            'desc' => 'Use search and filters to find a professional by specialization, language, and reviews.',
+          ],
+          [
+            'n' => 3,
+            'title' => 'Choose a service and time',
+            'desc' => 'Select a program and pick an available one-hour session slot.',
+          ],
+          [
+            'n' => 4,
+            'title' => 'Attend and review',
+            'desc' => 'Join your session. After completion, share feedback to help others.',
+          ],
+        ];
+      @endphp
 
-        <!-- Step 2 -->
-        <div class="bg-white rounded-lg shadow-sm p-8">
-            <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
-                    2
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-2xl font-bold text-gray-900 mb-3">Find the Right Professional</h2>
-                    <p class="text-gray-700 mb-4">Browse our verified mental health professionals. Filter by expertise, availability, and session type (online or in-person). Read reviews from other patients to make an informed choice.</p>
-                    <a href="{{ route('search.professionals') }}" class="text-blue-600 hover:text-blue-800 font-medium">Search Professionals →</a>
-                </div>
+      @foreach($steps as $s)
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-lg font-bold text-white">
+              {{ $s['n'] }}
             </div>
-        </div>
-
-        <!-- Step 3 -->
-        <div class="bg-white rounded-lg shadow-sm p-8">
-            <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
-                    3
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-2xl font-bold text-gray-900 mb-3">Book Your Session</h2>
-                    <p class="text-gray-700 mb-4">Select a convenient time slot and choose your preferred session mode. Complete secure payment through our platform. You'll receive instant confirmation and booking details via email.</p>
-                </div>
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold text-slate-900">{{ $s['title'] }}</h2>
+              <p class="mt-2 text-sm leading-6 text-slate-600">{{ $s['desc'] }}</p>
             </div>
+          </div>
         </div>
-
-        <!-- Step 4 -->
-        <div class="bg-white rounded-lg shadow-sm p-8">
-            <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
-                    4
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-2xl font-bold text-gray-900 mb-3">Attend Your Session</h2>
-                    <p class="text-gray-700 mb-4">For online sessions, you'll receive a Google Meet link before your appointment. For in-person sessions, you'll get the location details. Your professional will be ready to support you.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Step 5 -->
-        <div class="bg-white rounded-lg shadow-sm p-8">
-            <div class="flex items-start gap-6">
-                <div class="flex-shrink-0 w-16 h-16 bg-blue-600 text-white rounded-full flex items-center justify-center text-2xl font-bold">
-                    5
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-2xl font-bold text-gray-900 mb-3">Continue Your Journey</h2>
-                    <p class="text-gray-700 mb-4">After your session, you can leave a review, book follow-up appointments, or explore other professionals. We're here to support your ongoing mental health journey.</p>
-                </div>
-            </div>
-        </div>
+      @endforeach
     </div>
 
-    <div class="mt-12 bg-blue-50 rounded-lg p-8 text-center">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">Need Help?</h2>
-        <p class="text-gray-700 mb-6">If you're in crisis or need immediate support, please visit our crisis support page for emergency resources.</p>
-        <a href="{{ route('crisis-support') }}" class="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 inline-block">
-            Crisis Support Resources
+    {{-- CTA + crisis --}}
+    <div class="mt-10 grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900">Start booking</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600">
+          Ready to begin? Browse professionals and choose a service that fits your needs.
+        </p>
+        <a href="{{ route('search.professionals') }}"
+           class="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+          Find a professional
         </a>
+      </div>
+
+      <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-rose-900">
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-rose-100">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="text-sm leading-6">
+            <p class="font-bold">Need help now?</p>
+            <p class="mt-1">
+              If you're in crisis or need immediate assistance, please use crisis support resources.
+            </p>
+          </div>
+        </div>
+
+        <a href="{{ route('crisis-support') }}"
+           class="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-rose-200 bg-white px-5 py-2.5 text-sm font-semibold text-rose-800 shadow-sm transition hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-200">
+          Crisis support resources
+        </a>
+      </div>
     </div>
+
+  </div>
 </div>
 @endsection

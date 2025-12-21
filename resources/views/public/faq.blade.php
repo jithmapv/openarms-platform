@@ -1,90 +1,80 @@
 @extends('layouts.app')
 
+@php $fullBleed = true; @endphp
+
+@section('title', 'FAQ')
+
 @section('content')
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="min-h-screen bg-slate-50">
+  <div class="mx-auto w-full max-w-4xl px-4 py-8 lg:py-10">
+
+    {{-- Header --}}
     <div class="mb-8">
-        <h1 class="text-4xl font-bold text-gray-900">Frequently Asked Questions</h1>
-        <p class="mt-4 text-lg text-gray-600">Find answers to common questions about our platform.</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Frequently asked questions</h1>
+      <p class="mt-2 text-sm leading-6 text-slate-600">
+        Quick answers about booking, payments, privacy, and support.
+      </p>
     </div>
 
-    <div class="space-y-6">
-        <!-- Booking & Scheduling -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">How do I book a session?</h3>
-            <p class="text-gray-700">Browse our professionals, select a service, choose an available time slot, and complete payment. You'll receive instant confirmation via email.</p>
-        </div>
+    {{-- FAQ list (details = reliable + accessible) --}}
+    <div class="space-y-4">
+      @php
+        $faqs = [
+          ['q' => 'How do I book a session?',
+           'a' => "Browse professionals, select a service/program, choose an available time slot, and complete payment. You'll receive confirmation immediately."],
+          ['q' => 'Can sessions overlap?',
+           'a' => "No. Bookings are designed to prevent overlaps for the same user and the same professional. Sessions are typically 1 hour."],
+          ['q' => 'What if I need to reschedule?',
+           'a' => "If rescheduling is allowed for your booking, you will see a Reschedule action in your booking details. Please reschedule as early as possible to keep availability."],
+          ['q' => 'How do verification and profiles work?',
+           'a' => "Professionals complete their profile and upload verification documents. Their profile becomes publicly bookable only after verification is completed."],
+          ['q' => 'How do reviews work?',
+           'a' => "After a completed session, you can submit a rating and (optional) comment. Reviews help others choose the right professional."],
+          ['q' => 'Is my data private?',
+           'a' => "We restrict access to sensitive information and provide reporting and verification flows to reduce misuse. Always avoid sharing personal contact details in public areas."],
+          ['q' => 'I’m in crisis. What should I do?',
+           'a' => "If you're in immediate danger or need urgent help, please use the Crisis Support page for emergency resources and guidance."],
+        ];
+      @endphp
 
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Can I reschedule my appointment?</h3>
-            <p class="text-gray-700">Yes! You can reschedule appointments at least 24 hours before the scheduled time through your bookings dashboard.</p>
-        </div>
+      @foreach($faqs as $i => $item)
+        <details class="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3">
+            <span class="text-sm font-semibold text-slate-900">{{ $item['q'] }}</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-200 transition group-open:rotate-180">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+              </svg>
+            </span>
+          </summary>
 
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">What is your cancellation policy?</h3>
-            <p class="text-gray-700">Cancellations made 24+ hours before your appointment receive a full refund. Cancellations within 24 hours are non-refundable.</p>
-        </div>
-
-        <!-- Payments -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">What payment methods do you accept?</h3>
-            <p class="text-gray-700">We accept all major credit and debit cards through our secure Stripe payment gateway.</p>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">How do refunds work?</h3>
-            <p class="text-gray-700">Refunds for eligible cancellations are processed within 5-10 business days to your original payment method.</p>
-        </div>
-
-        <!-- Sessions -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">How do online sessions work?</h3>
-            <p class="text-gray-700">Online sessions use Google Meet. You'll receive a link before your appointment. Just click to join at your scheduled time.</p>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Can I choose between online and in-person sessions?</h3>
-            <p class="text-gray-700">Yes! Each professional specifies their available delivery modes. You can filter by online-only, in-person, or both.</p>
-        </div>
-
-        <!-- Privacy & Security -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Is my information confidential?</h3>
-            <p class="text-gray-700">Absolutely. We use industry-standard encryption and never share your personal information without your explicit consent. Read our <a href="{{ route('privacy') }}" class="text-blue-600 hover:text-blue-800">Privacy Policy</a> for details.</p>
-        </div>
-
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Are all professionals verified?</h3>
-            <p class="text-gray-700">Yes! Every mental health professional goes through our verification process where we review credentials, licenses, and certifications.</p>
-        </div>
-
-        <!-- Technical -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">What if I have technical issues during an online session?</h3>
-            <p class="text-gray-700">Contact your professional through our messaging system. If the session couldn't proceed due to technical issues on our end, we'll help arrange a rescheduled session at no extra cost.</p>
-        </div>
-
-        <!-- For Professionals -->
-        <div class="bg-white rounded-lg shadow-sm p-6">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">I'm a mental health professional. How can I join?</h3>
-            <p class="text-gray-700">Register as a Resource Person during signup. You'll need to provide your credentials for verification. Once approved, you can create service offerings and start accepting bookings.</p>
-        </div>
-
-        <!-- Crisis Support -->
-        <div class="bg-white rounded-lg shadow-sm p-6 border-l-4 border-red-500">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">What if I'm in crisis?</h3>
-            <p class="text-gray-700 mb-3">Our platform is NOT for emergency situations. If you're experiencing a mental health crisis, please contact emergency services or use the crisis hotlines on our <a href="{{ route('crisis-support') }}" class="text-red-600 hover:text-red-800 font-medium">Crisis Support page</a>.</p>
-            <a href="{{ route('crisis-support') }}" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 inline-block text-sm">
-                Get Immediate Help
-            </a>
-        </div>
+          <div class="mt-3 text-sm leading-6 text-slate-600">
+            {{ $item['a'] }}
+          </div>
+        </details>
+      @endforeach
     </div>
 
-    <div class="mt-12 bg-gray-50 rounded-lg p-8 text-center">
-        <h2 class="text-xl font-bold text-gray-900 mb-3">Still have questions?</h2>
-        <p class="text-gray-700 mb-6">We're here to help. Contact us at support@mentalhealth.com</p>
-        <a href="{{ route('search.professionals') }}" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 inline-block">
-            Get Started
+    {{-- CTA --}}
+    <div class="mt-10 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+      <h2 class="text-lg font-bold text-slate-900">Still have questions?</h2>
+      <p class="mt-2 text-sm text-slate-600">
+        Contact us at <span class="font-semibold">support@mentalhealth.com</span>.
+      </p>
+
+      <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <a href="{{ route('search.professionals') }}"
+           class="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+          Get started
         </a>
+
+        <a href="{{ route('crisis-support') }}"
+           class="inline-flex items-center justify-center rounded-lg border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-700 shadow-sm transition hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-200">
+          Get immediate help
+        </a>
+      </div>
     </div>
+
+  </div>
 </div>
 @endsection
