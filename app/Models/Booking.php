@@ -260,4 +260,27 @@ class Booking extends Model
 
         return ! $this->review()->exists();
     }
+    public function canCancel(): bool
+{
+    // support both enum + string status
+    $statusValue = is_object($this->status)
+        ? ($this->status->value ?? (string) $this->status)
+        : (string) $this->status;
+
+    // adjust statuses to your app
+    $nonCancelable = ['cancelled', 'completed'];
+
+    if (in_array($statusValue, $nonCancelable, true)) {
+        return false;
+    }
+
+    // must be in the future (and not too close)
+    if (!$this->scheduled_at) {
+        return false;
+    }
+
+    // Example rule: allow cancel only if > 2 hours before session
+    return Carbon::parse($this->scheduled_at)->isFuture()
+        && Carbon::now()->diffInMinutes(Carbon::parse($this->scheduled_at), false) > 120;
+}
 }
