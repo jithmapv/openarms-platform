@@ -19,6 +19,12 @@ class DatabaseSeeder extends Seeder
             ServiceProgramSeeder::class,
             AvailabilitySlotSeeder::class,
             BookingSeeder::class,
+            E2ETestSeeder::class,
+            LanguageSeeder::class,
+            PlatformFeedbackSeeder::class,
+            PrescriptionSeeder::class,
+            PrescriptionSystemSeeder::class,
+            SpecializationSeeder::class,
         ]);
     }
 }
