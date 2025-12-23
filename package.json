@@ -4,17 +4,43 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "e2e": "playwright test",
+        "e2e:ui": "playwright test --ui",
+        "e2e:debug": "playwright test --debug",
+        "e2e:report": "playwright show-report"
     },
     "devDependencies": {
+        "@playwright/test": "^1.57.0",
         "@tailwindcss/vite": "^4.0.0",
+        "@types/node": "^25.0.3",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
         "tailwindcss": "^4.0.0",
+        "typescript": "^5.9.3",
         "vite": "^7.0.7"
     },
     "dependencies": {
         "flowbite": "^4.0.1"
-    }
+    },
+    "name": "consultancy",
+    "version": "1.0.0",
+    "description": "A comprehensive online mental health consultation platform connecting patients with licensed mental health professionals.",
+    "main": "vite.config.js",
+    "directories": {
+        "doc": "docs",
+        "test": "tests"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/jithmapv/consultancy.git"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "bugs": {
+        "url": "https://github.com/jithmapv/consultancy/issues"
+    },
+    "homepage": "https://github.com/jithmapv/consultancy#readme"
 }

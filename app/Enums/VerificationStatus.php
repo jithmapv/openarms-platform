@@ -4,7 +4,7 @@ namespace App\Enums;
 
 enum VerificationStatus: string
 {
-    case PENDING = 'pending'; // Legacy/default status
+    case PENDING = 'pending'; 
     case PENDING_PROFILE = 'pending_profile';
     case PENDING_ADMIN_REVIEW = 'pending_admin_review';
     case VERIFIED = 'verified';
