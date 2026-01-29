@@ -183,9 +183,13 @@
                                 </label>
 
                                 <textarea id="comment" name="comment" rows="5" placeholder="What went well? What could be improved?"
-                                    class="block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm
-                       focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200
-                       {{ $errors->has('comment') ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-200' : 'border-slate-200' }}">{{ old('comment') }}</textarea>
+                                    @class([
+                                        'block w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-4',
+                                        'border-slate-200 focus:border-emerald-500 focus:ring-emerald-200' => !$errors->has(
+                                            'comment'),
+                                        'border-rose-300 focus:border-rose-500 focus:ring-rose-200' => $errors->has(
+                                            'comment'),
+                                    ])>{{ old('comment') }}</textarea>
 
                                 @error('comment')
                                     <p class="mt-1 text-sm text-rose-700">{{ $message }}</p>
