@@ -218,7 +218,7 @@ class BookingController extends Controller
         }
 
         $validated = $request->validate([
-            'scheduled_date' => 'required|date|after:today',
+            'scheduled_date' => 'required|date|after:now',
             'scheduled_time' => 'required|string',
             'reason' => 'nullable|string|max:500',
         ]);
@@ -233,6 +233,11 @@ class BookingController extends Controller
 
         // Combine date and time
         $newScheduledAt = \Carbon\Carbon::parse($validated['scheduled_date'] . ' ' . $validated['scheduled_time']);
+
+        // Ensure new time is in the future
+        if ($newScheduledAt->isPast()) {
+            return back()->with('error', 'The selected date and time must be in the future.');
+        }
 
         // Validate the new slot is available (excluding current booking)
         if (!$this->isSlotAvailableForReschedule($booking->resource_person_id, $newScheduledAt, $booking->serviceProgram->duration_minutes, $booking->id)) {
@@ -310,8 +315,23 @@ class BookingController extends Controller
 
         // Get professional's weekly availability
         $weeklySlots = AvailabilitySlot::where('resource_person_id', $resourcePersonId)
+            ->get();
+
+        // If professional has no availability slots defined, return empty
+        if ($weeklySlots->isEmpty()) {
+            return $slots;
+        }
+
+        $weeklySlots = $weeklySlots->groupBy('day_of_week');
+
+        // Get availability exceptions (days marked as unavailable)
+        $exceptions = \App\Models\AvailabilityException::where('resource_person_id', $resourcePersonId)
+            ->where('exception_date', '>=', $now->format('Y-m-d'))
+            ->where('exception_date', '<=', $now->copy()->addDays($days)->format('Y-m-d'))
             ->get()
-            ->groupBy('day_of_week');
+            ->keyBy(function ($exception) {
+                return $exception->exception_date->format('Y-m-d');
+            });
 
         // Get existing bookings (excluding the one being rescheduled)
         $existingBookings = Booking::where('resource_person_id', $resourcePersonId)
@@ -326,15 +346,27 @@ class BookingController extends Controller
         for ($i = 0; $i < $days; $i++) {
             $date = $now->copy()->addDays($i);
             $dayOfWeek = $date->dayOfWeek; // 0 = Sunday, 6 = Saturday
+            $dateKey = $date->format('Y-m-d');
+
+            // Check if this day has an exception (unavailable)
+            if (isset($exceptions[$dateKey]) && $exceptions[$dateKey]->type === 'unavailable') {
+                continue; // Skip this entire day
+            }
 
             if (!isset($weeklySlots[$dayOfWeek])) {
                 continue; // No availability for this day
             }
 
             foreach ($weeklySlots[$dayOfWeek] as $slot) {
-                // Create time slots from start to end time
-                $slotStart = \Carbon\Carbon::parse($date->format('Y-m-d') . ' ' . $slot->start_time);
-                $slotEnd = \Carbon\Carbon::parse($date->format('Y-m-d') . ' ' . $slot->end_time);
+                // Use custom hours if exception exists for this day
+                if (isset($exceptions[$dateKey]) && $exceptions[$dateKey]->type === 'custom_hours') {
+                    $slotStart = \Carbon\Carbon::parse($dateKey . ' ' . $exceptions[$dateKey]->start_time);
+                    $slotEnd = \Carbon\Carbon::parse($dateKey . ' ' . $exceptions[$dateKey]->end_time);
+                } else {
+                    // Create time slots from start to end time
+                    $slotStart = \Carbon\Carbon::parse($dateKey . ' ' . $slot->start_time);
+                    $slotEnd = \Carbon\Carbon::parse($dateKey . ' ' . $slot->end_time);
+                }
 
                 while ($slotStart->copy()->addMinutes($durationMinutes) <= $slotEnd) {
                     // Skip if in the past
@@ -355,7 +387,6 @@ class BookingController extends Controller
                     });
 
                     if (!$hasConflict) {
-                        $dateKey = $date->format('Y-m-d');
                         if (!isset($slots[$dateKey])) {
                             $slots[$dateKey] = [];
                         }
