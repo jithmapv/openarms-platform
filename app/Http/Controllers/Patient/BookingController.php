@@ -9,6 +9,7 @@ use App\Models\BookingReschedule;
 use App\Models\Review;
 use App\Models\ServiceProgram;
 use App\Models\PlatformSetting;
+use App\Notifications\BookingRescheduled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -203,6 +204,11 @@ class BookingController extends Controller
             abort(403, 'Unauthorized access');
         }
 
+        // Check if can reschedule
+        if (!$booking->canReschedule()) {
+            return back()->with('error', 'This booking cannot be rescheduled. It may have already been rescheduled once or is outside the reschedule window.');
+        }
+
         $validated = $request->validate([
             'scheduled_at' => 'required|date|after:now',
             'reason' => 'nullable|string|max:500',
@@ -233,6 +239,13 @@ class BookingController extends Controller
             $booking->update([
                 'scheduled_at' => $validated['scheduled_at'],
             ]);
+
+            // Notify the resource person (doctor)
+            $booking->resourcePerson->notify(new BookingRescheduled(
+                $booking,
+                $oldScheduledAt,
+                $validated['reason'] ?? null
+            ));
 
             // Update Google Calendar event if exists
             if ($booking->google_calendar_event_id) {
