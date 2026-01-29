@@ -244,7 +244,16 @@ class Booking extends Model
         // diffInHours(false) returns negative if scheduledAt is in the past
         $hoursUntil = now()->diffInHours($scheduledAt, false);
 
-        return $hoursUntil >= $rescheduleHours;
+        if ($hoursUntil < $rescheduleHours) {
+            return false;
+        }
+
+        // cannot reschedule more than once
+        if ($this->relationLoaded('reschedules')) {
+            return $this->reschedules->isEmpty();
+        }
+
+        return $this->reschedules()->count() === 0;
     }
 
     public function canReview(): bool
