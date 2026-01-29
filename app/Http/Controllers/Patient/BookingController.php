@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Patient;
 
 use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
+use App\Models\AvailabilitySlot;
 use App\Models\Booking;
 use App\Models\BookingReschedule;
 use App\Models\Review;
@@ -194,7 +195,14 @@ class BookingController extends Controller
 
         $booking->load(['serviceProgram', 'resourcePerson']);
 
-        return view('patient.bookings.reschedule', compact('booking'));
+        // Get available time slots for the next 30 days (excluding current booking)
+        $availableSlots = $this->getAvailableSlotsForReschedule(
+            $booking->resource_person_id,
+            $booking->serviceProgram->duration_minutes,
+            $booking->id
+        );
+
+        return view('patient.bookings.reschedule', compact('booking', 'availableSlots'));
     }
 
     public function reschedule(Request $request, Booking $booking)
@@ -210,7 +218,8 @@ class BookingController extends Controller
         }
 
         $validated = $request->validate([
-            'scheduled_at' => 'required|date|after:now',
+            'scheduled_date' => 'required|date|after:today',
+            'scheduled_time' => 'required|string',
             'reason' => 'nullable|string|max:500',
         ]);
 
@@ -222,14 +231,22 @@ class BookingController extends Controller
             return back()->with('error', "Bookings can only be rescheduled at least {$rescheduleHours} hours in advance.");
         }
 
+        // Combine date and time
+        $newScheduledAt = \Carbon\Carbon::parse($validated['scheduled_date'] . ' ' . $validated['scheduled_time']);
+
+        // Validate the new slot is available (excluding current booking)
+        if (!$this->isSlotAvailableForReschedule($booking->resource_person_id, $newScheduledAt, $booking->serviceProgram->duration_minutes, $booking->id)) {
+            return back()->with('error', 'This time slot is no longer available. Please select another time.');
+        }
+
         $oldScheduledAt = $booking->scheduled_at;
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $validated, $oldScheduledAt) {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $newScheduledAt, $validated, $oldScheduledAt) {
             // Create reschedule record
             BookingReschedule::create([
                 'booking_id' => $booking->id,
                 'old_scheduled_at' => $oldScheduledAt,
-                'new_scheduled_at' => $validated['scheduled_at'],
+                'new_scheduled_at' => $newScheduledAt,
                 'reason' => $validated['reason'] ?? null,
                 'initiated_by' => Auth::id(),
                 'status' => 'approved',
@@ -237,7 +254,7 @@ class BookingController extends Controller
 
             // Update booking
             $booking->update([
-                'scheduled_at' => $validated['scheduled_at'],
+                'scheduled_at' => $newScheduledAt,
             ]);
 
             // Notify the resource person (doctor)
@@ -263,10 +280,10 @@ class BookingController extends Controller
 
                     $event = $service->events->get($calendarId, $booking->google_calendar_event_id);
                     $event->setStart(new \Google\Service\Calendar\EventDateTime([
-                        'dateTime' => \Carbon\Carbon::parse($validated['scheduled_at'])->toRfc3339String(),
+                        'dateTime' => $newScheduledAt->toRfc3339String(),
                     ]));
                     $event->setEnd(new \Google\Service\Calendar\EventDateTime([
-                        'dateTime' => \Carbon\Carbon::parse($validated['scheduled_at'])->addHour()->toRfc3339String(),
+                        'dateTime' => $newScheduledAt->copy()->addMinutes($booking->serviceProgram->duration_minutes)->toRfc3339String(),
                     ]));
 
                     $service->events->update($calendarId, $booking->google_calendar_event_id, $event);
@@ -281,6 +298,104 @@ class BookingController extends Controller
 
         return redirect()->route('patient.bookings.show', $booking)
             ->with('success', 'Booking rescheduled successfully!');
+    }
+
+    /**
+     * Get available time slots for rescheduling (excluding the current booking)
+     */
+    private function getAvailableSlotsForReschedule($resourcePersonId, $durationMinutes, $excludeBookingId, $days = 30)
+    {
+        $slots = [];
+        $now = \Carbon\Carbon::now();
+
+        // Get professional's weekly availability
+        $weeklySlots = AvailabilitySlot::where('resource_person_id', $resourcePersonId)
+            ->get()
+            ->groupBy('day_of_week');
+
+        // Get existing bookings (excluding the one being rescheduled)
+        $existingBookings = Booking::where('resource_person_id', $resourcePersonId)
+            ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
+            ->where('id', '!=', $excludeBookingId)
+            ->where('scheduled_at', '>=', $now)
+            ->where('scheduled_at', '<=', $now->copy()->addDays($days))
+            ->with('serviceProgram')
+            ->get();
+
+        // Generate slots for next 30 days
+        for ($i = 0; $i < $days; $i++) {
+            $date = $now->copy()->addDays($i);
+            $dayOfWeek = $date->dayOfWeek; // 0 = Sunday, 6 = Saturday
+
+            if (!isset($weeklySlots[$dayOfWeek])) {
+                continue; // No availability for this day
+            }
+
+            foreach ($weeklySlots[$dayOfWeek] as $slot) {
+                // Create time slots from start to end time
+                $slotStart = \Carbon\Carbon::parse($date->format('Y-m-d') . ' ' . $slot->start_time);
+                $slotEnd = \Carbon\Carbon::parse($date->format('Y-m-d') . ' ' . $slot->end_time);
+
+                while ($slotStart->copy()->addMinutes($durationMinutes) <= $slotEnd) {
+                    // Skip if in the past
+                    if ($slotStart < $now) {
+                        $slotStart->addMinutes(30);
+                        continue;
+                    }
+
+                    // Check if this slot conflicts with existing bookings
+                    $hasConflict = $existingBookings->contains(function ($booking) use ($slotStart, $durationMinutes) {
+                        $bookingStart = \Carbon\Carbon::parse($booking->scheduled_at);
+                        $bookingEnd = $bookingStart->copy()->addMinutes($booking->serviceProgram->duration_minutes);
+                        $slotEnd = $slotStart->copy()->addMinutes($durationMinutes);
+
+                        return ($slotStart >= $bookingStart && $slotStart < $bookingEnd) ||
+                               ($slotEnd > $bookingStart && $slotEnd <= $bookingEnd) ||
+                               ($slotStart <= $bookingStart && $slotEnd >= $bookingEnd);
+                    });
+
+                    if (!$hasConflict) {
+                        $dateKey = $date->format('Y-m-d');
+                        if (!isset($slots[$dateKey])) {
+                            $slots[$dateKey] = [];
+                        }
+                        $slots[$dateKey][] = $slotStart->format('H:i');
+                    }
+
+                    $slotStart->addMinutes(30); // 30-minute intervals
+                }
+            }
+        }
+
+        return $slots;
+    }
+
+    /**
+     * Check if time slot is available for rescheduling (excluding current booking)
+     */
+    private function isSlotAvailableForReschedule($resourcePersonId, $scheduledAt, $durationMinutes, $excludeBookingId)
+    {
+        $slotEnd = $scheduledAt->copy()->addMinutes($durationMinutes);
+
+        // Get all confirmed/pending bookings for this resource person (excluding current)
+        $existingBookings = Booking::where('resource_person_id', $resourcePersonId)
+            ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
+            ->where('id', '!=', $excludeBookingId)
+            ->with('serviceProgram')
+            ->get();
+
+        // Check for time conflicts
+        foreach ($existingBookings as $booking) {
+            $existingStart = $booking->scheduled_at;
+            $existingEnd = $existingStart->copy()->addMinutes($booking->serviceProgram->duration_minutes);
+
+            // Check if slots overlap
+            if ($scheduledAt < $existingEnd && $slotEnd > $existingStart) {
+                return false; // Conflict found
+            }
+        }
+
+        return true; // No conflicts
     }
 
     public function showReview(Booking $booking)
