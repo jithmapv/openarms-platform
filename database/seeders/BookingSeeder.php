@@ -86,6 +86,18 @@ class BookingSeeder extends Seeder
             ];
         }
 
+        // Add booking for John Doe to test rescheduling functionality
+        $johnDoe = User::where('email', 'john.doe@example.com')->first();
+        if ($johnDoe) {
+            $bookings[] = [
+                'patient_id' => $johnDoe->id,
+                'resource_person_id' => $professionals->skip(1)->first()->id ?? $professionals->first()->id,
+                'scheduled_at' => now()->addDays(3)->setTime(14, 0),
+                'status' => BookingStatus::CONFIRMED,
+                'patient_notes' => 'Testing rescheduling feature - confirmed booking scheduled 3 days from now.',
+            ];
+        }
+
         foreach ($bookings as $bookingData) {
             // Get a service from the professional
             $service = ServiceProgram::where('resource_person_id', $bookingData['resource_person_id'])
@@ -93,7 +105,7 @@ class BookingSeeder extends Seeder
                 ->first();
 
             if (!$service) {
-                continue; // Skip if no service available
+                continue; 
             }
 
             $booking = Booking::create([
