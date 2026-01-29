@@ -28,7 +28,7 @@ class AnalyticsController extends Controller
             'total_bookings' => Booking::count(),
             'completed_bookings' => Booking::where('status', 'completed')->count(),
             'pending_bookings' => Booking::where('status', 'pending')->count(),
-            'total_revenue' => Payment::where('status', 'completed')->sum('amount'),
+            'total_revenue' => Payment::where('status', 'succeeded')->sum('amount'),
             'total_reports' => Report::count(),
             'pending_reports' => Report::where('status', 'pending')->count(),
         ];
@@ -58,7 +58,7 @@ class AnalyticsController extends Controller
             DB::raw('DATE_TRUNC(\'month\', created_at) as month'),
             DB::raw('SUM(amount) as total')
         ])
-            ->where('status', 'completed')
+            ->where('status', 'succeeded')
             ->where('created_at', '>=', now()->subMonths(12))
             ->groupBy('month')
             ->orderBy('month')
