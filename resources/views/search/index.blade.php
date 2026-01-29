@@ -29,9 +29,9 @@
 
             {{-- Filters --}}
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <form method="GET" action="{{ route('search.professionals') }}" class="grid gap-4 md:grid-cols-4">
+                <form method="GET" action="{{ route('search.professionals') }}" class="flex gap-4">
 
-                    <div class="md:col-span-2">
+                    <div class="flex-1">
                         <label class="mb-1 block text-sm font-medium text-slate-700">Search</label>
                         <input type="text" name="search" value="{{ request('search') }}"
                             placeholder="Name, specialization…"
@@ -39,23 +39,9 @@
                                focus:outline-none focus:ring-2 focus:ring-emerald-500" />
                     </div>
 
-                    <div>
-                        <label class="mb-1 block text-sm font-medium text-slate-700">Delivery Mode</label>
-                        <select name="delivery_mode"
-                            class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm
-                               focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="">All</option>
-                            <option value="online" {{ request('delivery_mode') === 'online' ? 'selected' : '' }}>Online
-                            </option>
-                            <option value="in_person" {{ request('delivery_mode') === 'in_person' ? 'selected' : '' }}>
-                                In-person</option>
-                            <option value="both" {{ request('delivery_mode') === 'both' ? 'selected' : '' }}>Both</option>
-                        </select>
-                    </div>
-
                     <div class="flex items-end">
                         <button type="submit"
-                            class="w-full rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white
+                            class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white
                                hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             Search
                         </button>
@@ -80,12 +66,12 @@
                             @endphp
 
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition">
+                                class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:shadow-md transition flex flex-col h-full">
                                 <div class="flex gap-4">
 
                                     {{-- Avatar --}}
                                     <div
-                                        class="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-600 text-white font-semibold">
+                                        class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white font-semibold">
                                         {{ mb_substr($user->name ?? 'P', 0, 1) }}
                                     </div>
 
@@ -100,38 +86,37 @@
                                                 ({{ $profile->total_reviews ?? 0 }} reviews)
                                             </span>
                                         </p>
-
-                                        {{-- Modalities --}}
-                                        @if (!empty($modalities))
-                                            <div class="mt-2 flex flex-wrap gap-1">
-                                                @foreach ($modalities as $m)
-                                                    <span
-                                                        class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
-                                                        {{ ucfirst($m) }}
-                                                    </span>
-                                                @endforeach
-                                            </div>
-                                        @endif
-
-                                        <p class="mt-3 text-sm text-slate-600 leading-relaxed">
-                                            {{ \Illuminate\Support\Str::limit($profile->bio ?? 'No bio provided.', 100) }}
-                                        </p>
-
-                                        <div class="mt-4 flex items-center justify-between">
-                                            @if ($minPrice)
-                                                <span
-                                                    class="rounded-xl bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
-                                                    LKR {{ number_format($minPrice) }}/session
-                                                </span>
-                                            @endif
-
-                                            <a href="{{ route('professional.show', $user->id) }}"
-                                                class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white
-                                                   hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                                View Profile
-                                            </a>
-                                        </div>
                                     </div>
+                                </div>
+
+                                {{-- Modalities --}}
+                                @if (!empty($modalities))
+                                    <div class="mt-2 flex flex-wrap gap-1">
+                                        @foreach ($modalities as $m)
+                                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+                                                {{ ucfirst($m) }}
+                                            </span>
+                                        @endforeach
+                                    </div>
+                                @endif
+
+                                <p class="mt-3 text-sm text-slate-600 leading-relaxed grow">
+                                    {{ \Illuminate\Support\Str::limit($profile->bio ?? 'No bio provided.', 100) }}
+                                </p>
+
+                                <div class="mt-4 flex items-center justify-between">
+                                    @if ($minPrice)
+                                        <span
+                                            class="rounded-xl bg-emerald-50 px-3 py-1 text-sm font-medium text-emerald-700">
+                                            LKR {{ number_format($minPrice) }}/session
+                                        </span>
+                                    @endif
+
+                                    <a href="{{ route('professional.show', $user->id) }}"
+                                        class="ml-auto rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white
+                                           hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        View Profile
+                                    </a>
                                 </div>
                             </div>
                         @endforeach
