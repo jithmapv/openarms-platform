@@ -12,24 +12,23 @@ class BookingController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        $profile = $user->resourcePersonProfile;
+        $resourcePerson = Auth::user()->resourcePerson;
 
-        $upcomingBookings = Booking::where('resource_person_id', $user->id)
-            ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
+        $upcomingBookings = Booking::where('resource_person_id', $resourcePerson->id)
+            ->whereIn('status', ['pending', 'confirmed'])
             ->where('scheduled_at', '>=', now())
-            ->with(['serviceProgram', 'patient'])
-            ->orderBy('scheduled_at')
+            ->orderBy('scheduled_at', 'asc')
+            ->with(['patient', 'serviceProgram'])
             ->get();
 
-        $pastBookings = Booking::where('resource_person_id', $user->id)
-            ->whereIn('status', [BookingStatus::COMPLETED, BookingStatus::CANCELLED, BookingStatus::NO_SHOW])
-            ->orWhere(function ($query) use ($user) {
-                $query->where('resource_person_id', $user->id)
+        $pastBookings = Booking::where('resource_person_id', $resourcePerson->id)
+            ->whereIn('status', ['completed', 'cancelled', 'no_show'])
+            ->orWhere(function($query) use ($resourcePerson) {
+                $query->where('resource_person_id', $resourcePerson->id)
                     ->where('scheduled_at', '<', now());
             })
-            ->with(['serviceProgram', 'patient'])
             ->orderBy('scheduled_at', 'desc')
+            ->with(['patient', 'serviceProgram'])
             ->get();
 
         return view('resource-person.bookings.index', compact('upcomingBookings', 'pastBookings'));
