@@ -66,12 +66,21 @@ class DashboardController extends Controller
             ->sum('amount'),
         ];
 
+        // Get recent bookings for activity feed
+        $recentBookings = \App\Models\Booking::where('resource_person_id', $user->id)
+            ->with(['patient', 'serviceProgram'])
+            ->whereIn('status', [\App\Enums\BookingStatus::PENDING, \App\Enums\BookingStatus::CONFIRMED])
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
         return view('dashboards.resource-person', [
             'vm' => [
                 'title' => 'Dashboard',
                 'user' => $user,
                 'profile' => $profile,
                 'stats' => $stats,
+                'recentBookings' => $recentBookings,
             ],
         ]);
     }
