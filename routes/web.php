@@ -318,6 +318,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Admin analytics
     Route::get('/admin/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
+    Route::get('/admin/analytics/export-bookings', [AnalyticsController::class, 'exportBookings'])->name('admin.analytics.export-bookings');
+    Route::get('/admin/analytics/export-payments', [AnalyticsController::class, 'exportPayments'])->name('admin.analytics.export-payments');
+    Route::get('/admin/analytics/export-analytics', [AnalyticsController::class, 'exportAnalytics'])->name('admin.analytics.export-analytics');
 });
 
 Route::middleware(['auth'])->group(function () {
