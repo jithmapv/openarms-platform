@@ -7,6 +7,8 @@
 @section('title', 'Verify Prescription')
 
 @section('content')
+    <x-guest-navbar />
+
     <div class="min-h-screen bg-slate-50">
         <div class="mx-auto w-full max-w-4xl px-4 py-10 lg:py-14">
 
