@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ServiceProgramSeeder::class,
             AvailabilitySlotSeeder::class,
             BookingSeeder::class,
+            PaymentSeeder::class, // Create payments for bookings
             E2ETestSeeder::class,
             LanguageSeeder::class,
             PlatformFeedbackSeeder::class,
