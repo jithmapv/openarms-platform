@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -40,25 +41,27 @@ class GeneratePrescriptionPdf implements ShouldQueue
             'items'
         ]);
 
-        // Generate PDF
-        $pdf = Pdf::loadView('prescriptions.pdf', [
-            'prescription' => $this->prescription,
-        ]);
+        DB::transaction(function () {
+            // Generate PDF
+            $pdf = Pdf::loadView('prescriptions.pdf', [
+                'prescription' => $this->prescription,
+            ]);
 
-        // Set paper size and orientation
-        $pdf->setPaper('a4', 'portrait');
+            // Set paper size and orientation
+            $pdf->setPaper('a4', 'portrait');
 
-        // Generate file path
-        $path = 'prescriptions/' . $this->prescription->prescription_code . '.pdf';
+            // Generate file path
+            $path = 'prescriptions/' . $this->prescription->prescription_code . '.pdf';
 
-        // Save PDF to storage
-        Storage::put($path, $pdf->output());
+            // Save PDF to storage
+            Storage::put($path, $pdf->output());
 
-        // Update prescription with PDF path
-        $this->prescription->update(['pdf_path' => $path]);
+            // Update prescription with PDF path
+            $this->prescription->update(['pdf_path' => $path]);
 
-        // Notify patient that prescription is ready
-        $this->prescription->patient->notify(new PrescriptionReady($this->prescription));
+            // Notify patient that prescription is ready
+            $this->prescription->patient->notify(new PrescriptionReady($this->prescription));
+        });
     }
 
     /**
