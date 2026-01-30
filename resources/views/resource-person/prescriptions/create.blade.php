@@ -1,319 +1,261 @@
 @extends('layouts.app')
 
+@php
+    $fullBleed = true;
+@endphp
+
 @section('title', 'Create Prescription')
 
 @section('content')
-<div class="container" style="padding: 40px 0; max-width: 900px;">
-    <!-- Header -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px;">
-        <div>
-            <h1 style="font-size: 28px; font-weight: bold; color: #111827; margin-bottom: 8px;">Create Prescription</h1>
-            <p style="color: #6b7280;">For booking #{{ $booking->id }} - {{ $booking->patient->name }}</p>
+    <div class="min-h-screen bg-slate-50">
+        <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+            {{-- Header --}}
+            <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Create Prescription</h1>
+                    <p class="mt-1 text-sm text-slate-600">
+                        For booking #{{ $booking->id }} - {{ $booking->patient->name }}
+                    </p>
+                </div>
+                <a href="{{ route('resource-person.bookings.show', $booking) }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-200 focus:outline-none focus:ring-4 focus:ring-slate-200">
+                    Cancel
+                </a>
+            </div>
+
+            {{-- Error Messages --}}
+            @if ($errors->any())
+                <div class="mb-6 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+                    <div class="mb-2 font-semibold text-rose-900">Please fix the following errors:</div>
+                    <ul class="ml-5 list-disc space-y-1 text-sm text-rose-800">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('resource-person.prescriptions.store', $booking) }}" method="POST" id="prescriptionForm">
+                @csrf
+
+                {{-- Session Information --}}
+                <div class="mb-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                    <div class="border-b border-slate-200 bg-slate-50 px-6 py-4">
+                        <h2 class="text-base font-semibold text-slate-900">Session Information</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Patient</label>
+                                <p class="text-sm font-medium text-slate-900">{{ $booking->patient->name }}</p>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Service</label>
+                                <p class="text-sm font-medium text-slate-900">{{ $booking->serviceProgram->title }}</p>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Session Date</label>
+                                <p class="text-sm font-medium text-slate-900">{{ $booking->scheduled_at->format('M d, Y') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Clinical Information --}}
+                <div class="mb-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                    <div class="border-b border-slate-200 px-6 py-4">
+                        <h2 class="text-base font-semibold text-slate-900">Clinical Information</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-5">
+                            {{-- Diagnosis --}}
+                            <div>
+                                <label for="diagnosis" class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Diagnosis
+                                </label>
+                                <textarea name="diagnosis" id="diagnosis" rows="3"
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200 @error('diagnosis') border-rose-500 @enderror"
+                                    placeholder="Enter primary diagnosis...">{{ old('diagnosis') }}</textarea>
+                                @error('diagnosis')
+                                    <p class="mt-1.5 text-sm text-rose-700">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Clinical Notes --}}
+                            <div>
+                                <label for="notes" class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Clinical Notes
+                                </label>
+                                <textarea name="notes" id="notes" rows="4"
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200 @error('notes') border-rose-500 @enderror"
+                                    placeholder="Additional clinical observations, patient history, etc...">{{ old('notes') }}</textarea>
+                                @error('notes')
+                                    <p class="mt-1.5 text-sm text-rose-700">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Follow-up Instructions --}}
+                            <div>
+                                <label for="follow_up_instructions" class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Follow-up Instructions
+                                </label>
+                                <textarea name="follow_up_instructions" id="follow_up_instructions" rows="3"
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200 @error('follow_up_instructions') border-rose-500 @enderror"
+                                    placeholder="When to follow up, what to monitor, etc...">{{ old('follow_up_instructions') }}</textarea>
+                                @error('follow_up_instructions')
+                                    <p class="mt-1.5 text-sm text-rose-700">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            {{-- Expiration Date --}}
+                            <div>
+                                <label for="expires_at" class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Expiration Date (Optional)
+                                </label>
+                                <input type="date" name="expires_at" id="expires_at"
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200 @error('expires_at') border-rose-500 @enderror"
+                                    value="{{ old('expires_at', now()->addMonths(3)->format('Y-m-d')) }}"
+                                    min="{{ now()->addDay()->format('Y-m-d') }}">
+                                @error('expires_at')
+                                    <p class="mt-1.5 text-sm text-rose-700">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Medications --}}
+                <div class="mb-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                    <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+                        <h2 class="text-base font-semibold text-slate-900">Medications</h2>
+                        <button type="button" onclick="addMedication()"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                            </svg>
+                            Add Medication
+                        </button>
+                    </div>
+                    <div class="p-6">
+                        <div id="medications-container" class="space-y-4">
+                            <!-- Medications will be added here -->
+                        </div>
+                        @error('items')
+                            <p class="mt-3 text-sm text-rose-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
+                {{-- Actions --}}
+                <div class="flex justify-end gap-3">
+                    <a href="{{ route('resource-person.bookings.show', $booking) }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 px-6 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-200 focus:outline-none focus:ring-4 focus:ring-slate-200">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-200">
+                        Create Prescription
+                    </button>
+                </div>
+            </form>
         </div>
-        <a href="{{ route('resource-person.bookings.show', $booking) }}" class="btn btn-secondary">
-            Cancel
-        </a>
     </div>
 
-    @if($errors->any())
-        <div class="alert alert-danger" style="margin-bottom: 24px;">
-            <strong>Please fix the following errors:</strong>
-            <ul style="margin: 10px 0 0 20px;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    <script>
+        let medicationCount = 0;
 
-    <form action="{{ route('resource-person.prescriptions.store', $booking) }}" method="POST" id="prescriptionForm">
-        @csrf
+        // Add first medication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            addMedication();
+        });
 
-        <!-- Session Information -->
-        <div class="card" style="margin-bottom: 24px; background: #f9fafb;">
-            <h2 style="font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px;">Session Information</h2>
+        function addMedication() {
+            const container = document.getElementById('medications-container');
+            const index = medicationCount++;
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 4px;">Patient</label>
-                    <p style="color: #111827; font-weight: 500;">{{ $booking->patient->name }}</p>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 4px;">Service</label>
-                    <p style="color: #111827; font-weight: 500;">{{ $booking->serviceProgram->title }}</p>
-                </div>
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 4px;">Session Date</label>
-                    <p style="color: #111827; font-weight: 500;">{{ $booking->scheduled_at->format('M d, Y') }}</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Clinical Information -->
-        <div class="card" style="margin-bottom: 24px;">
-            <h2 style="font-size: 18px; font-weight: bold; color: #111827; margin-bottom: 16px;">Clinical Information</h2>
-
-            <div style="margin-bottom: 20px;">
-                <label for="diagnosis" style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                    Diagnosis
-                </label>
-                <textarea name="diagnosis" id="diagnosis" rows="3"
-                          class="form-control"
-                          placeholder="Enter primary diagnosis..."
-                          style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">{{ old('diagnosis') }}</textarea>
-                @error('diagnosis')
-                    <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div style="margin-bottom: 20px;">
-                <label for="notes" style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                    Clinical Notes
-                </label>
-                <textarea name="notes" id="notes" rows="4"
-                          class="form-control"
-                          placeholder="Additional clinical observations, patient history, etc..."
-                          style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">{{ old('notes') }}</textarea>
-                @error('notes')
-                    <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div style="margin-bottom: 20px;">
-                <label for="follow_up_instructions" style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                    Follow-up Instructions
-                </label>
-                <textarea name="follow_up_instructions" id="follow_up_instructions" rows="3"
-                          class="form-control"
-                          placeholder="When to follow up, what to monitor, etc..."
-                          style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">{{ old('follow_up_instructions') }}</textarea>
-                @error('follow_up_instructions')
-                    <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="expires_at" style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
-                    Expiration Date (Optional)
-                </label>
-                <input type="date" name="expires_at" id="expires_at"
-                       class="form-control"
-                       value="{{ old('expires_at', now()->addMonths(3)->format('Y-m-d')) }}"
-                       min="{{ now()->addDay()->format('Y-m-d') }}"
-                       style="padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
-                @error('expires_at')
-                    <p style="color: #ef4444; font-size: 13px; margin-top: 6px;">{{ $message }}</p>
-                @enderror
-            </div>
-        </div>
-
-        <!-- Medications -->
-        <div class="card" style="margin-bottom: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h2 style="font-size: 18px; font-weight: bold; color: #111827; margin: 0;">Medications</h2>
-                <button type="button" onclick="addMedication()" class="btn btn-primary" style="padding: 8px 16px; font-size: 14px;">
-                    + Add Medication
-                </button>
-            </div>
-
-            <div id="medications-container">
-                <!-- Medications will be added here -->
-            </div>
-
-            @error('items')
-                <p style="color: #ef4444; font-size: 13px; margin-top: 10px;">{{ $message }}</p>
-            @enderror
-        </div>
-
-        <!-- Actions -->
-        <div style="display: flex; gap: 12px; justify-content: flex-end;">
-            <a href="{{ route('resource-person.bookings.show', $booking) }}" class="btn btn-secondary">
-                Cancel
-            </a>
-            <button type="submit" class="btn btn-primary">
-                Create Prescription
-            </button>
-        </div>
-    </form>
-</div>
-
-<style>
-.card {
-    background: white;
-    border-radius: 8px;
-    padding: 24px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.btn {
-    padding: 12px 24px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all 0.2s;
-    display: inline-block;
-}
-
-.btn-primary {
-    background-color: var(--primary);
-    color: white;
-}
-
-.btn-primary:hover {
-    background-color: #059669;
-}
-
-.btn-secondary {
-    background-color: #e5e7eb;
-    color: #374151;
-}
-
-.btn-secondary:hover {
-    background-color: #d1d5db;
-}
-
-.btn-danger {
-    background-color: #ef4444;
-    color: white;
-    padding: 6px 12px;
-    font-size: 13px;
-}
-
-.btn-danger:hover {
-    background-color: #dc2626;
-}
-
-.alert {
-    padding: 16px 20px;
-    border-radius: 6px;
-    font-weight: 500;
-}
-
-.alert-danger {
-    background-color: #fee2e2;
-    color: #991b1b;
-    border: 1px solid #fca5a5;
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
-}
-
-.medication-item {
-    padding: 20px;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    position: relative;
-}
-
-.medication-item:last-child {
-    margin-bottom: 0;
-}
-</style>
-
-<script>
-let medicationCount = 0;
-
-// Add first medication on page load
-document.addEventListener('DOMContentLoaded', function() {
-    addMedication();
-});
-
-function addMedication() {
-    const container = document.getElementById('medications-container');
-    const index = medicationCount++;
-
-    const medicationHtml = `
-        <div class="medication-item" id="medication-${index}">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h3 style="font-size: 16px; font-weight: 600; color: #111827; margin: 0;">Medication ${index + 1}</h3>
-                <button type="button" onclick="removeMedication(${index})" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px;">
-                    Remove
-                </button>
-            </div>
-
-            <div style="display: grid; gap: 16px;">
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">
-                        Drug Name <span style="color: #ef4444;">*</span>
-                    </label>
-                    <input type="text" name="items[${index}][drug_name]" required
-                           class="form-control"
-                           placeholder="e.g., Sertraline (Zoloft)"
-                           style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">
-                            Dosage <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" name="items[${index}][dosage]" required
-                               class="form-control"
-                               placeholder="e.g., 50mg"
-                               style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
+            const medicationHtml = `
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50" id="medication-${index}">
+                <div class="p-5">
+                    <div class="mb-4 flex items-center justify-between">
+                        <h3 class="text-base font-semibold text-slate-900">Medication ${index + 1}</h3>
+                        <button type="button" onclick="removeMedication(${index})"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-200">
+                            Remove
+                        </button>
                     </div>
 
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">
-                            Frequency <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" name="items[${index}][frequency]" required
-                               class="form-control"
-                               placeholder="e.g., Once daily"
-                               style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
-                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                Drug Name <span class="text-rose-600">*</span>
+                            </label>
+                            <input type="text" name="items[${index}][drug_name]" required
+                                class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+                                placeholder="e.g., Sertraline (Zoloft)">
+                        </div>
 
-                    <div>
-                        <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">
-                            Duration <span style="color: #ef4444;">*</span>
-                        </label>
-                        <input type="text" name="items[${index}][duration]" required
-                               class="form-control"
-                               placeholder="e.g., 30 days"
-                               style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;">
-                    </div>
-                </div>
+                        <div class="grid gap-4 sm:grid-cols-3">
+                            <div>
+                                <label class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Dosage <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="text" name="items[${index}][dosage]" required
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+                                    placeholder="e.g., 50mg">
+                            </div>
 
-                <div>
-                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">
-                        Special Instructions / Notes
-                    </label>
-                    <textarea name="items[${index}][notes]" rows="2"
-                              class="form-control"
-                              placeholder="e.g., Take with food. May cause drowsiness."
-                              style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;"></textarea>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Frequency <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="text" name="items[${index}][frequency]" required
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+                                    placeholder="e.g., Once daily">
+                            </div>
+
+                            <div>
+                                <label class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                    Duration <span class="text-rose-600">*</span>
+                                </label>
+                                <input type="text" name="items[${index}][duration]" required
+                                    class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+                                    placeholder="e.g., 30 days">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                Special Instructions / Notes
+                            </label>
+                            <textarea name="items[${index}][notes]" rows="2"
+                                class="block w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-200"
+                                placeholder="e.g., Take with food. May cause drowsiness."></textarea>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    `;
+        `;
 
-    container.insertAdjacentHTML('beforeend', medicationHtml);
-}
-
-function removeMedication(index) {
-    const element = document.getElementById(`medication-${index}`);
-    if (element) {
-        element.remove();
-        // Renumber remaining medications
-        updateMedicationNumbers();
-    }
-}
-
-function updateMedicationNumbers() {
-    const medications = document.querySelectorAll('.medication-item');
-    medications.forEach((med, idx) => {
-        const header = med.querySelector('h3');
-        if (header) {
-            header.textContent = `Medication ${idx + 1}`;
+            container.insertAdjacentHTML('beforeend', medicationHtml);
         }
-    });
-}
-</script>
+
+        function removeMedication(index) {
+            const element = document.getElementById(`medication-${index}`);
+            if (element) {
+                element.remove();
+                // Renumber remaining medications
+                updateMedicationNumbers();
+            }
+        }
+
+        function updateMedicationNumbers() {
+            const medications = document.querySelectorAll('#medications-container > div');
+            medications.forEach((med, idx) => {
+                const header = med.querySelector('h3');
+                if (header) {
+                    header.textContent = `Medication ${idx + 1}`;
+                }
+            });
+        }
+    </script>
 @endsection

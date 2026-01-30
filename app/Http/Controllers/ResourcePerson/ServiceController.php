@@ -20,12 +20,7 @@ class ServiceController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('resource-person.services.index', [
-            'vm' => [
-                'title' => 'My Services',
-                'services' => $services,
-            ],
-        ]);
+        return view('resource-person.services.index', compact('services'));
     }
 
     public function create()
