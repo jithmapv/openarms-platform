@@ -139,10 +139,19 @@ class BookingSeeder extends Seeder
                 'cancellation_reason' => $bookingData['cancellation_reason'] ?? null,
             ]);
 
-            // Dispatch Google Meet link generation for confirmed bookings
+            // Generate fake Google Meet link for confirmed bookings (for testing without Google API)
             if ($bookingData['status'] === BookingStatus::CONFIRMED) {
-                GenerateGoogleMeetLink::dispatch($booking);
-                $this->command->info("Dispatched Google Meet generation for booking #{$booking->id}");
+                // Option 1: Use real Google Meet link generation (requires API credentials)
+                // GenerateGoogleMeetLink::dispatch($booking);
+
+                // Option 2: Create fake Meet link for testing UI (no API required)
+                $booking->update([
+                    'google_meet_link' => 'https://meet.google.com/' . strtolower(substr(md5($booking->id . time()), 0, 10)),
+                    'meet_link_generated_at' => now(),
+                    'google_calendar_event_id' => 'fake_event_' . $booking->id . '_' . time(),
+                ]);
+
+                $this->command->info("Created test Google Meet link for booking #{$booking->id}");
             }
         }
 

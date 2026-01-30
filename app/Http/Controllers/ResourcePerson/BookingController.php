@@ -12,20 +12,19 @@ class BookingController extends Controller
 {
     public function index()
     {
-        $resourcePerson = Auth::user()->resourcePerson;
+        $userId = Auth::id();
 
-        $upcomingBookings = Booking::where('resource_person_id', $resourcePerson->id)
-            ->whereIn('status', ['pending', 'confirmed'])
+        $upcomingBookings = Booking::where('resource_person_id', $userId)
+            ->whereIn('status', [BookingStatus::PENDING, BookingStatus::CONFIRMED])
             ->where('scheduled_at', '>=', now())
             ->orderBy('scheduled_at', 'asc')
             ->with(['patient', 'serviceProgram'])
             ->get();
 
-        $pastBookings = Booking::where('resource_person_id', $resourcePerson->id)
-            ->whereIn('status', ['completed', 'cancelled', 'no_show'])
-            ->orWhere(function($query) use ($resourcePerson) {
-                $query->where('resource_person_id', $resourcePerson->id)
-                    ->where('scheduled_at', '<', now());
+        $pastBookings = Booking::where('resource_person_id', $userId)
+            ->where(function($query) {
+                $query->whereIn('status', [BookingStatus::COMPLETED, BookingStatus::CANCELLED])
+                    ->orWhere('scheduled_at', '<', now());
             })
             ->orderBy('scheduled_at', 'desc')
             ->with(['patient', 'serviceProgram'])
