@@ -325,7 +325,7 @@
                                     <td class="px-5 py-3 whitespace-nowrap">{{ $booking->resourcePerson->name }}</td>
                                     <td class="px-5 py-3">
                                         <span
-                                            class="block max-w-[520px] truncate">{{ \Illuminate\Support\Str::limit($booking->serviceProgram->title, 70) }}</span>
+                                            class="block max-w-130 truncate">{{ \Illuminate\Support\Str::limit($booking->serviceProgram->title, 70) }}</span>
                                     </td>
                                     <td class="px-5 py-3">
                                         <span
