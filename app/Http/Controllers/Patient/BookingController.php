@@ -13,6 +13,7 @@ use App\Models\PlatformSetting;
 use App\Notifications\BookingRescheduled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -66,15 +67,17 @@ class BookingController extends Controller
         $profile = $user->patientProfile;
         $service = ServiceProgram::findOrFail($validated['service_id']);
 
-        // Create booking
-        $booking = Booking::create([
-            'patient_id' => $user->id,
-            'resource_person_id' => $service->resource_person_id,
-            'service_program_id' => $service->id,
-            'scheduled_at' => $validated['scheduled_at'],
-            'status' => BookingStatus::PENDING,
-            'patient_notes' => $validated['notes'] ?? null,
-        ]);
+        // Create booking within transaction
+        $booking = DB::transaction(function () use ($user, $service, $validated) {
+            return Booking::create([
+                'patient_id' => $user->id,
+                'resource_person_id' => $service->resource_person_id,
+                'service_program_id' => $service->id,
+                'scheduled_at' => $validated['scheduled_at'],
+                'status' => BookingStatus::PENDING,
+                'patient_notes' => $validated['notes'] ?? null,
+            ]);
+        });
 
         return redirect()->route('patient.bookings.show', $booking)
             ->with('success', 'Booking request sent successfully! Waiting for confirmation.');
@@ -98,7 +101,7 @@ class BookingController extends Controller
         $hoursUntilBooking = \Carbon\Carbon::now()->diffInHours($scheduledAt, false);
         $isEligibleForRefund = $hoursUntilBooking >= 24;
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $isEligibleForRefund) {
+        DB::transaction(function () use ($booking, $isEligibleForRefund) {
             // Update booking status
             $booking->update([
                 'status' => BookingStatus::CANCELLED,
@@ -246,7 +249,7 @@ class BookingController extends Controller
 
         $oldScheduledAt = $booking->scheduled_at;
 
-        \Illuminate\Support\Facades\DB::transaction(function () use ($booking, $newScheduledAt, $validated, $oldScheduledAt) {
+        DB::transaction(function () use ($booking, $newScheduledAt, $validated, $oldScheduledAt) {
             // Create reschedule record
             BookingReschedule::create([
                 'booking_id' => $booking->id,
