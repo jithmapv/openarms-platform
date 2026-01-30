@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Payment;
 use App\Enums\BookingStatus;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PaymentSeeder extends Seeder
 {
@@ -29,36 +30,42 @@ class PaymentSeeder extends Seeder
         $paymentsCreated = 0;
 
         foreach ($bookings as $booking) {
-            if (!$booking->serviceProgram) {
-                continue;
+            try {
+                DB::transaction(function () use ($booking, $platformCommissionRate, &$paymentsCreated) {
+                    if (!$booking->serviceProgram) {
+                        return;
+                    }
+
+                    $amount = $booking->serviceProgram->price;
+                    $platformCommission = $amount * $platformCommissionRate;
+
+                    // Create payment with succeeded status
+                    $payment = Payment::create([
+                        'booking_id' => $booking->id,
+                        'stripe_payment_intent_id' => 'pi_test_' . uniqid(),
+                        'amount' => $amount,
+                        'currency' => $booking->serviceProgram->currency ?? 'USD',
+                        'platform_commission' => $platformCommission,
+                        'commission_percentage' => $platformCommissionRate * 100,
+                        'status' => 'succeeded',
+                        'paid_at' => $booking->status === BookingStatus::COMPLETED
+                            ? $booking->scheduled_at->subHours(1)
+                            : now()->subHours(2),
+                        'stripe_metadata' => [
+                            'booking_id' => $booking->id,
+                            'patient_email' => $booking->patient->email,
+                            'professional_name' => $booking->resourcePerson->name,
+                            'service_title' => $booking->serviceProgram->title,
+                        ],
+                    ]);
+
+                    $paymentsCreated++;
+
+                    $this->command->info("✓ Created payment for Booking #{$booking->id} - Amount: {$payment->currency} {$payment->amount}");
+                });
+            } catch (\Exception $e) {
+                $this->command->error("✗ Failed to create payment for Booking #{$booking->id}: {$e->getMessage()}");
             }
-
-            $amount = $booking->serviceProgram->price;
-            $platformCommission = $amount * $platformCommissionRate;
-
-            // Create payment with succeeded status
-            $payment = Payment::create([
-                'booking_id' => $booking->id,
-                'stripe_payment_intent_id' => 'pi_test_' . uniqid(),
-                'amount' => $amount,
-                'currency' => $booking->serviceProgram->currency ?? 'USD',
-                'platform_commission' => $platformCommission,
-                'commission_percentage' => $platformCommissionRate * 100,
-                'status' => 'succeeded',
-                'paid_at' => $booking->status === BookingStatus::COMPLETED
-                    ? $booking->scheduled_at->subHours(1)
-                    : now()->subHours(2),
-                'stripe_metadata' => [
-                    'booking_id' => $booking->id,
-                    'patient_email' => $booking->patient->email,
-                    'professional_name' => $booking->resourcePerson->name,
-                    'service_title' => $booking->serviceProgram->title,
-                ],
-            ]);
-
-            $paymentsCreated++;
-
-            $this->command->info("✓ Created payment for Booking #{$booking->id} - Amount: {$payment->currency} {$payment->amount}");
         }
 
         $this->command->info("Created {$paymentsCreated} payments successfully.");
