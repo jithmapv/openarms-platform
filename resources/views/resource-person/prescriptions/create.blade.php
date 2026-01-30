@@ -35,7 +35,8 @@
                 </div>
             @endif
 
-            <form action="{{ route('resource-person.prescriptions.store', $booking) }}" method="POST" id="prescriptionForm">
+            <form action="{{ route('resource-person.prescriptions.store', $booking) }}" method="POST"
+                id="prescriptionForm">
                 @csrf
 
                 {{-- Session Information --}}
@@ -46,16 +47,21 @@
                     <div class="p-6">
                         <div class="grid gap-4 sm:grid-cols-3">
                             <div>
-                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Patient</label>
+                                <label
+                                    class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Patient</label>
                                 <p class="text-sm font-medium text-slate-900">{{ $booking->patient->name }}</p>
                             </div>
                             <div>
-                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Service</label>
+                                <label
+                                    class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Service</label>
                                 <p class="text-sm font-medium text-slate-900">{{ $booking->serviceProgram->title }}</p>
                             </div>
                             <div>
-                                <label class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Session Date</label>
-                                <p class="text-sm font-medium text-slate-900">{{ $booking->scheduled_at->format('M d, Y') }}</p>
+                                <label
+                                    class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">Session
+                                    Date</label>
+                                <p class="text-sm font-medium text-slate-900">{{ $booking->scheduled_at->format('M d, Y') }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -96,7 +102,8 @@
 
                             {{-- Follow-up Instructions --}}
                             <div>
-                                <label for="follow_up_instructions" class="mb-1.5 block text-sm font-semibold text-slate-900">
+                                <label for="follow_up_instructions"
+                                    class="mb-1.5 block text-sm font-semibold text-slate-900">
                                     Follow-up Instructions
                                 </label>
                                 <textarea name="follow_up_instructions" id="follow_up_instructions" rows="3"
