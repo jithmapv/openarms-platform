@@ -9,6 +9,23 @@ use App\Models\User;
 use App\Models\Booking;
 use App\Enums\BookingStatus;
 
+echo "\n=== Checking Booking #1 ===\n\n";
+
+$booking = Booking::find(1);
+
+if ($booking) {
+    echo "Booking ID: {$booking->id}\n";
+    echo "Status: {$booking->status->value}\n";
+    echo "Scheduled: {$booking->scheduled_at}\n";
+    echo "Has Meet Link: " . ($booking->google_meet_link ? 'YES' : 'NO') . "\n";
+    if ($booking->google_meet_link) {
+        echo "Meet Link: {$booking->google_meet_link}\n";
+        echo "Generated: " . ($booking->meet_link_generated_at ? $booking->meet_link_generated_at->diffForHumans() : 'N/A') . "\n";
+    }
+} else {
+    echo "Booking #1 not found\n";
+}
+
 echo "\n=== Resource Person Dashboard Stats ===\n\n";
 
 // Get all resource persons
