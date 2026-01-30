@@ -52,7 +52,7 @@ class BookingSeeder extends Seeder
                 'status' => BookingStatus::PENDING,
                 'patient_notes' => 'First time seeking therapy, a bit nervous.',
             ],
-            // Completed booking from the past
+            // Completed booking from the past (with payment)
             [
                 'patient_id' => $patients->first()->id,
                 'resource_person_id' => $professionals->skip(2)->first()->id,
@@ -60,6 +60,24 @@ class BookingSeeder extends Seeder
                 'status' => BookingStatus::COMPLETED,
                 'patient_notes' => 'Follow-up session for depression management.',
                 'resource_person_notes' => 'Client showed significant progress. Recommend continued weekly sessions.',
+            ],
+            // Another completed booking from 3 days ago (with payment)
+            [
+                'patient_id' => $patients->skip(1)->first()->id,
+                'resource_person_id' => $professionals->first()->id,
+                'scheduled_at' => now()->subDays(3)->setTime(9, 30),
+                'status' => BookingStatus::COMPLETED,
+                'patient_notes' => 'Session to address work-related stress and burnout.',
+                'resource_person_notes' => 'Discussed coping mechanisms and work-life balance. Patient is implementing new strategies.',
+            ],
+            // Recently completed booking (with payment)
+            [
+                'patient_id' => $patients->skip(2)->first()->id,
+                'resource_person_id' => $professionals->skip(1)->first()->id,
+                'scheduled_at' => now()->subDays(1)->setTime(15, 0),
+                'status' => BookingStatus::COMPLETED,
+                'patient_notes' => 'Need help with social anxiety.',
+                'resource_person_notes' => 'Initial assessment completed. Recommended exposure therapy techniques.',
             ],
             // Cancelled booking
             [
@@ -105,7 +123,7 @@ class BookingSeeder extends Seeder
                 ->first();
 
             if (!$service) {
-                continue; 
+                continue;
             }
 
             $booking = Booking::create([
