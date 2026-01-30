@@ -12,6 +12,7 @@ use App\Models\ResourcePersonProfile;
 use App\Models\ServiceProgram;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PrescriptionSeeder extends Seeder
 {
@@ -88,67 +89,69 @@ class PrescriptionSeeder extends Seeder
             ]);
         }
 
-        // Create a completed booking
-        $booking = Booking::create([
-            'patient_id' => $patient->id,
-            'resource_person_id' => $doctor->id,
-            'service_program_id' => $serviceProgram->id,
-            'scheduled_at' => now()->subDays(1),
-            'status' => BookingStatus::COMPLETED,
-            'patient_notes' => 'Need help with anxiety management',
-            'resource_person_notes' => 'Patient shows signs of generalized anxiety disorder',
-        ]);
-
-        // Create prescription
-        $prescription = Prescription::create([
-            'booking_id' => $booking->id,
-            'patient_id' => $patient->id,
-            'resource_person_id' => $doctor->id,
-            'data' => [
-                'diagnosis' => 'Generalized Anxiety Disorder (GAD)',
-                'symptoms' => ['Persistent worry', 'Restlessness', 'Sleep disturbances'],
-                'additional_notes' => 'Follow up in 2 weeks. Monitor side effects.',
-            ],
-            'status' => 'issued',
-            'issued_at' => now(),
-            'expires_at' => now()->addMonths(3),
-        ]);
-
-        // Create prescription items (medications)
-        $medications = [
-            [
-                'drug_name' => 'Sertraline (Zoloft)',
-                'dosage' => '50mg',
-                'frequency' => 'Once daily',
-                'duration' => '30 days',
-                'notes' => 'Take in the morning with food. May cause drowsiness initially.',
-            ],
-            [
-                'drug_name' => 'Hydroxyzine',
-                'dosage' => '25mg',
-                'frequency' => 'As needed',
-                'duration' => '30 days',
-                'notes' => 'For acute anxiety episodes. Do not exceed 3 times daily.',
-            ],
-            [
-                'drug_name' => 'Melatonin',
-                'dosage' => '3mg',
-                'frequency' => 'Once at bedtime',
-                'duration' => '30 days',
-                'notes' => 'For sleep support. Take 30 minutes before bed.',
-            ],
-        ];
-
-        foreach ($medications as $medication) {
-            PrescriptionItem::create([
-                'prescription_id' => $prescription->id,
-                ...$medication,
+        DB::transaction(function () use ($patient, $doctor, $serviceProgram) {
+            // Create a completed booking
+            $booking = Booking::create([
+                'patient_id' => $patient->id,
+                'resource_person_id' => $doctor->id,
+                'service_program_id' => $serviceProgram->id,
+                'scheduled_at' => now()->subDays(1),
+                'status' => BookingStatus::COMPLETED,
+                'patient_notes' => 'Need help with anxiety management',
+                'resource_person_notes' => 'Patient shows signs of generalized anxiety disorder',
             ]);
-        }
 
-        $this->command->info('✓ Created prescription: ' . $prescription->prescription_code);
-        $this->command->info('  Patient: ' . $patient->name . ' (' . $patient->email . ')');
-        $this->command->info('  Doctor: ' . $doctor->name . ' (' . $doctor->email . ')');
-        $this->command->info('  Medications: ' . count($medications));
+            // Create prescription
+            $prescription = Prescription::create([
+                'booking_id' => $booking->id,
+                'patient_id' => $patient->id,
+                'resource_person_id' => $doctor->id,
+                'data' => [
+                    'diagnosis' => 'Generalized Anxiety Disorder (GAD)',
+                    'symptoms' => ['Persistent worry', 'Restlessness', 'Sleep disturbances'],
+                    'additional_notes' => 'Follow up in 2 weeks. Monitor side effects.',
+                ],
+                'status' => 'issued',
+                'issued_at' => now(),
+                'expires_at' => now()->addMonths(3),
+            ]);
+
+            // Create prescription items (medications)
+            $medications = [
+                [
+                    'drug_name' => 'Sertraline (Zoloft)',
+                    'dosage' => '50mg',
+                    'frequency' => 'Once daily',
+                    'duration' => '30 days',
+                    'notes' => 'Take in the morning with food. May cause drowsiness initially.',
+                ],
+                [
+                    'drug_name' => 'Hydroxyzine',
+                    'dosage' => '25mg',
+                    'frequency' => 'As needed',
+                    'duration' => '30 days',
+                    'notes' => 'For acute anxiety episodes. Do not exceed 3 times daily.',
+                ],
+                [
+                    'drug_name' => 'Melatonin',
+                    'dosage' => '3mg',
+                    'frequency' => 'Once at bedtime',
+                    'duration' => '30 days',
+                    'notes' => 'For sleep support. Take 30 minutes before bed.',
+                ],
+            ];
+
+            foreach ($medications as $medication) {
+                PrescriptionItem::create([
+                    'prescription_id' => $prescription->id,
+                    ...$medication,
+                ]);
+            }
+
+            $this->command->info('✓ Created prescription: ' . $prescription->prescription_code);
+            $this->command->info('  Patient: ' . $patient->name . ' (' . $patient->email . ')');
+            $this->command->info('  Doctor: ' . $doctor->name . ' (' . $doctor->email . ')');
+            $this->command->info('  Medications: ' . count($medications));
+        });
     }
 }
