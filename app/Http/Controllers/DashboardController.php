@@ -8,6 +8,22 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    /**
+     * Redirect to appropriate dashboard based on user role
+     */
+    public function index()
+    {
+        $user = Auth::user();
+
+        if ($user->role === UserRole::ADMIN) {
+            return redirect()->route('admin.dashboard');
+        } elseif ($user->role === UserRole::RESOURCE_PERSON) {
+            return redirect()->route('resource-person.dashboard');
+        } else {
+            return redirect()->route('patient.dashboard');
+        }
+    }
+
     public function patientDashboard()
     {
         $user = Auth::user();

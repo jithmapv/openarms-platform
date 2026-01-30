@@ -68,6 +68,7 @@ Route::get('/up', function () {
 })->name('health-check');
 
 // Prescription verification (public)
+Route::get('/prescriptions/verify', [PrescriptionVerificationController::class, 'showForm'])->name('prescriptions.verify.form');
 Route::get('/prescriptions/verify/{code}', [PrescriptionVerificationController::class, 'verify'])->name('prescriptions.verify');
 Route::post('/prescriptions/verify', [PrescriptionVerificationController::class, 'verifyByCode'])->name('prescriptions.verify.byCode');
 
@@ -138,6 +139,9 @@ Route::middleware('auth')->group(function () {
     // Platform feedback (accessible to all authenticated users)
     Route::get('/feedback', [FeedbackController::class, 'create'])->name('feedback.create');
     Route::post('/feedback', [FeedbackController::class, 'store'])->name('feedback.store');
+
+    // Generic dashboard route (redirects to role-specific dashboard)
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
 
 // Role-specific dashboards

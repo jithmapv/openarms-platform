@@ -8,6 +8,14 @@ use Illuminate\Http\Request;
 class PrescriptionVerificationController extends Controller
 {
     /**
+     * Show the prescription verification form.
+     */
+    public function showForm()
+    {
+        return view('prescriptions.verify-form');
+    }
+
+    /**
      * Verify a prescription by its verification code.
      */
     public function verify(string $code)
