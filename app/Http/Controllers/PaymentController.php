@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Stripe\Exception\ApiErrorException;
 use Stripe\PaymentIntent;
 use Stripe\Stripe;
@@ -50,33 +51,38 @@ class PaymentController extends Controller
             $commissionPercentage = 20.00; // 20% platform fee
             $commission = ($amount * $commissionPercentage) / 100;
 
-            // Create Stripe PaymentIntent
-            $paymentIntent = PaymentIntent::create([
-                'amount' => round($amount * 100), // Convert to cents
-                'currency' => 'usd',
-                'metadata' => [
-                    'booking_id' => $booking->id,
-                    'patient_id' => $booking->patient_id,
-                    'resource_person_id' => $booking->resource_person_id,
-                    'service_id' => $booking->service_program_id,
-                ],
-                'description' => "Booking for {$booking->serviceProgram->title} with {$booking->resourcePerson->name}",
-            ]);
+            // Create PaymentIntent and payment record in transaction
+            $clientSecret = DB::transaction(function () use ($booking, $amount, $commission, $commissionPercentage) {
+                // Create Stripe PaymentIntent
+                $paymentIntent = PaymentIntent::create([
+                    'amount' => round($amount * 100), // Convert to cents
+                    'currency' => 'usd',
+                    'metadata' => [
+                        'booking_id' => $booking->id,
+                        'patient_id' => $booking->patient_id,
+                        'resource_person_id' => $booking->resource_person_id,
+                        'service_id' => $booking->service_program_id,
+                    ],
+                    'description' => "Booking for {$booking->serviceProgram->title} with {$booking->resourcePerson->name}",
+                ]);
 
-            // Create payment record
-            Payment::create([
-                'booking_id' => $booking->id,
-                'stripe_payment_intent_id' => $paymentIntent->id,
-                'amount' => $amount,
-                'currency' => 'USD',
-                'platform_commission' => $commission,
-                'commission_percentage' => $commissionPercentage,
-                'status' => 'pending',
-                'stripe_metadata' => $paymentIntent->toArray(),
-            ]);
+                // Create payment record
+                Payment::create([
+                    'booking_id' => $booking->id,
+                    'stripe_payment_intent_id' => $paymentIntent->id,
+                    'amount' => $amount,
+                    'currency' => 'USD',
+                    'platform_commission' => $commission,
+                    'commission_percentage' => $commissionPercentage,
+                    'status' => 'pending',
+                    'stripe_metadata' => $paymentIntent->toArray(),
+                ]);
+
+                return $paymentIntent->client_secret;
+            });
 
             return response()->json([
-                'clientSecret' => $paymentIntent->client_secret,
+                'clientSecret' => $clientSecret,
             ]);
         } catch (ApiErrorException $e) {
             Log::error('Stripe PaymentIntent creation failed', [
