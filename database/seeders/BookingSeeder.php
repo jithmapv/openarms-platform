@@ -79,6 +79,15 @@ class BookingSeeder extends Seeder
                 'patient_notes' => 'Need help with social anxiety.',
                 'resource_person_notes' => 'Initial assessment completed. Recommended exposure therapy techniques.',
             ],
+            // New completed booking with updated commission rate (testing commission changes)
+            [
+                'patient_id' => $patients->first()->id,
+                'resource_person_id' => $professionals->skip(1)->first()->id,
+                'scheduled_at' => now()->subHours(4),
+                'status' => BookingStatus::COMPLETED,
+                'patient_notes' => 'Follow-up session - testing new commission rate structure.',
+                'resource_person_notes' => 'Excellent progress. Patient is responding well to treatment plan.',
+            ],
             // Cancelled booking
             [
                 'patient_id' => $patients->skip(3)->first()->id,

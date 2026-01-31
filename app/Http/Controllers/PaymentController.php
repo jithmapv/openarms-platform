@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Jobs\GenerateGoogleMeetLink;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Models\PlatformSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,9 @@ class PaymentController extends Controller
 
             /** @var float $amount */
             $amount = $booking->serviceProgram->price;
-            $commissionPercentage = 20.00; // 20% platform fee
+
+            // Get current platform commission rate from settings
+            $commissionPercentage = (float) PlatformSetting::get('platform_commission_percentage', 20.00);
             $commission = ($amount * $commissionPercentage) / 100;
 
             // Create PaymentIntent and payment record in transaction

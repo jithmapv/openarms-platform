@@ -26,18 +26,23 @@ class PaymentSeeder extends Seeder
             return;
         }
 
-        $platformCommissionRate = 0.15; // 15% platform commission
+        $platformCommissionRate = 0.15; // 15% platform commission (old rate)
+        $newCommissionRate = 0.25; // 25% platform commission (new rate for recent bookings)
         $paymentsCreated = 0;
 
         foreach ($bookings as $booking) {
             try {
-                DB::transaction(function () use ($booking, $platformCommissionRate, &$paymentsCreated) {
+                DB::transaction(function () use ($booking, $platformCommissionRate, $newCommissionRate, &$paymentsCreated) {
                     if (!$booking->serviceProgram) {
                         return;
                     }
 
                     $amount = $booking->serviceProgram->price;
-                    $platformCommission = $amount * $platformCommissionRate;
+
+                    // Use new commission rate for bookings in the last 2 days, old rate for others
+                    $isRecentBooking = $booking->scheduled_at->isAfter(now()->subDays(2));
+                    $commissionRate = $isRecentBooking ? $newCommissionRate : $platformCommissionRate;
+                    $platformCommission = $amount * $commissionRate;
 
                     // Create payment with succeeded status
                     $payment = Payment::create([
@@ -46,7 +51,7 @@ class PaymentSeeder extends Seeder
                         'amount' => $amount,
                         'currency' => $booking->serviceProgram->currency ?? 'USD',
                         'platform_commission' => $platformCommission,
-                        'commission_percentage' => $platformCommissionRate * 100,
+                        'commission_percentage' => $commissionRate * 100,
                         'status' => 'succeeded',
                         'paid_at' => $booking->status === BookingStatus::COMPLETED
                             ? $booking->scheduled_at->subHours(1)
@@ -61,7 +66,8 @@ class PaymentSeeder extends Seeder
 
                     $paymentsCreated++;
 
-                    $this->command->info("✓ Created payment for Booking #{$booking->id} - Amount: {$payment->currency} {$payment->amount}");
+                    $commissionLabel = $isRecentBooking ? ' (NEW 25% rate)' : ' (OLD 15% rate)';
+                    $this->command->info("✓ Created payment for Booking #{$booking->id} - Amount: {$payment->currency} {$payment->amount}{$commissionLabel}");
                 });
             } catch (\Exception $e) {
                 $this->command->error("✗ Failed to create payment for Booking #{$booking->id}: {$e->getMessage()}");

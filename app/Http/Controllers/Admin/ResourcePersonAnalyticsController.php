@@ -113,6 +113,11 @@ class ResourcePersonAnalyticsController extends Controller
         $platformCommission = $payments->sum('platform_commission');
         $resourcePersonEarnings = $totalRevenue - $platformCommission;
 
+        // Calculate average commission percentage (weighted by payment amount)
+        $averageCommissionPercentage = $totalRevenue > 0
+            ? ($platformCommission / $totalRevenue) * 100
+            : 0;
+
         // Daily revenue breakdown
         $dailyRevenue = Payment::whereHas('booking', function ($q) use ($resourcePersonId, $startDate, $endDate) {
             $q->where('resource_person_id', $resourcePersonId)
@@ -137,7 +142,7 @@ class ResourcePersonAnalyticsController extends Controller
             'resource_person_earnings' => $resourcePersonEarnings,
             'total_bookings' => $payments->count(),
             'average_booking_value' => $payments->count() > 0 ? $totalRevenue / $payments->count() : 0,
-            'commission_percentage' => $payments->first()?->commission_percentage ?? 20,
+            'commission_percentage' => round($averageCommissionPercentage, 2),
             'daily_revenue' => $dailyRevenue,
         ];
     }
