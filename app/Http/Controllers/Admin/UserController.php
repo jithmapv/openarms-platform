@@ -2,9 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\Permission;
+use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreUserRequest;
+use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -41,14 +46,11 @@ class UserController extends Controller
             ->withQueryString();
 
         return view('admin.users.index', [
-            'vm' => [
-                'title' => 'User Management',
-                'users' => $users,
-                'totalUsers' => $totalUsers,
-                'patientsCount' => $patientsCount,
-                'professionalsCount' => $professionalsCount,
-                'adminsCount' => $adminsCount,
-            ],
+            'users' => $users,
+            'totalUsers' => $totalUsers,
+            'patientsCount' => $patientsCount,
+            'professionalsCount' => $professionalsCount,
+            'adminsCount' => $adminsCount,
         ]);
     }
 
@@ -61,10 +63,7 @@ class UserController extends Controller
         }
 
         return view('admin.users.show', [
-            'vm' => [
-                'title' => 'User Details',
-                'user' => $user,
-            ],
+            'user' => $user,
         ]);
     }
 
@@ -74,5 +73,67 @@ class UserController extends Controller
         $user->update(['is_active' => !($user->is_active ?? true)]);
 
         return back()->with('success', 'User status updated successfully!');
+    }
+
+    public function create()
+    {
+        return view('admin.users.create', [
+            'roles' => UserRole::cases(),
+            'permissions' => Permission::grouped(),
+        ]);
+    }
+
+    public function store(StoreUserRequest $request)
+    {
+        $data = $request->validated();
+        $data['password'] = Hash::make($data['password']);
+        $data['email_verified_at'] = now(); // Auto-verify admin-created users
+
+        // Convert permissions enum to values
+        if (isset($data['permissions']) && is_array($data['permissions'])) {
+            $data['permissions'] = array_map(function($permission) {
+                return $permission instanceof Permission ? $permission->value : $permission;
+            }, $data['permissions']);
+        }
+
+        $user = User::create($data);
+
+        return redirect()
+            ->route('admin.users.show', $user)
+            ->with('success', 'User created successfully!');
+    }
+
+    public function edit(User $user)
+    {
+        return view('admin.users.edit', [
+            'user' => $user,
+            'roles' => UserRole::cases(),
+            'permissions' => Permission::grouped(),
+        ]);
+    }
+
+    public function update(UpdateUserRequest $request, User $user)
+    {
+        $data = $request->validated();
+
+        // Only update password if provided
+        if (!empty($data['password'])) {
+            $data['password'] = Hash::make($data['password']);
+        } else {
+            unset($data['password']);
+        }
+
+        // Convert permissions enum to values
+        if (isset($data['permissions']) && is_array($data['permissions'])) {
+            $data['permissions'] = array_map(function($permission) {
+                return $permission instanceof Permission ? $permission->value : $permission;
+            }, $data['permissions']);
+        }
+
+        $user->update($data);
+
+        return redirect()
+            ->route('admin.users.show', $user)
+            ->with('success', 'User updated successfully!');
     }
 }

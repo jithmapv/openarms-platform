@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\UserRole;
+use App\Enums\Permission;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -73,6 +74,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'permissions',
     ];
 
     /**
@@ -96,6 +98,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'permissions' => 'array',
         ];
     }
 
@@ -209,6 +212,82 @@ class User extends Authenticatable
     public function prescriptionsAsDoctor()
     {
         return $this->hasMany(Prescription::class, 'resource_person_id');
+    }
+
+    /**
+     * Check if user has a specific permission
+     */
+    public function hasPermission(Permission $permission): bool
+    {
+        if (!$this->isAdmin()) {
+            return false;
+        }
+
+        // If no permissions array exists, grant all permissions (backward compatibility)
+        if (empty($this->permissions)) {
+            return true;
+        }
+
+        return in_array($permission->value, $this->permissions);
+    }
+
+    /**
+     * Check if user has any of the given permissions
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Check if user has all of the given permissions
+     */
+    public function hasAllPermissions(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if (!$this->hasPermission($permission)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Grant a permission to the user
+     */
+    public function grantPermission(Permission $permission): void
+    {
+        $permissions = $this->permissions ?? [];
+        if (!in_array($permission->value, $permissions)) {
+            $permissions[] = $permission->value;
+            $this->permissions = $permissions;
+            $this->save();
+        }
+    }
+
+    /**
+     * Revoke a permission from the user
+     */
+    public function revokePermission(Permission $permission): void
+    {
+        $permissions = $this->permissions ?? [];
+        $permissions = array_filter($permissions, fn($p) => $p !== $permission->value);
+        $this->permissions = array_values($permissions);
+        $this->save();
+    }
+
+    /**
+     * Sync user permissions
+     */
+    public function syncPermissions(array $permissions): void
+    {
+        $this->permissions = array_map(fn($p) => $p instanceof Permission ? $p->value : $p, $permissions);
+        $this->save();
     }
 
     public function scopePatients(Builder $q): Builder

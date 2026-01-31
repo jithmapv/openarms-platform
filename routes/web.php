@@ -41,6 +41,7 @@ use App\Http\Controllers\Admin\ReviewReplyController;
 use App\Http\Controllers\Admin\FeedbackController as AdminFeedbackController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\ResourcePersonAnalyticsController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
@@ -283,8 +284,16 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // Admin user management
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users.index');
+    Route::get('/admin/users/create', [UserController::class, 'create'])->name('admin.users.create');
+    Route::post('/admin/users', [UserController::class, 'store'])->name('admin.users.store');
     Route::get('/admin/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
+    Route::get('/admin/users/{user}/edit', [UserController::class, 'edit'])->name('admin.users.edit');
+    Route::put('/admin/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
     Route::patch('/admin/users/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('admin.users.toggleStatus');
+
+    // Admin resource person analytics
+    Route::get('/admin/resource-persons', [ResourcePersonAnalyticsController::class, 'index'])->name('admin.resource-persons.index');
+    Route::get('/admin/resource-persons/{resourcePerson}', [ResourcePersonAnalyticsController::class, 'show'])->name('admin.resource-persons.show');
 
     // Admin reports & moderation
     Route::get('/admin/reports', [AdminReportController::class, 'index'])->name('admin.reports.index');
