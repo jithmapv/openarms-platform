@@ -1,4 +1,6 @@
-# OpenArms - Mental Health Consultation Platform
+# OpenArms
+
+## Mental Health Consultation Platform
 
 A comprehensive online mental health consultation platform connecting patients with licensed mental health professionals.
 
